@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -12,7 +12,6 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
-  String _selectedRelation = '';
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +34,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.arrow_back, size: 18, color: AppColors.textPrimary),
+                      child: const Icon(Icons.arrow_back,
+                          size: 18, color: AppColors.textPrimary),
                     ),
                   ),
                 ],
@@ -99,37 +99,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _buildPasswordInput(),
                       const SizedBox(height: 28),
 
-                      // Kontak Darurat heading
-                      const Text(
-                        'Kontak Darurat',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Input: Nama kontak
-                      _buildInput(
-                        hint: 'Nama kontak darurat',
-                        icon: Icons.person_outline,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Input: Nomor HP kontak
-                      _buildInput(
-                        hint: 'Nomor HP kontak darurat',
-                        icon: Icons.phone_outlined,
-                        keyboardType: TextInputType.phone,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Dropdown: Hubungan
-                      _buildRelationDropdown(),
-                      const SizedBox(height: 28),
-
                       // Daftar button
                       SizedBox(
                         width: double.infinity,
@@ -153,6 +122,87 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Divider: atau
+                      Row(
+                        children: [
+                          Expanded(
+                              child: Container(
+                                  height: 1,
+                                  color: const Color(0xFFE2E8F0))),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'atau',
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 13,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                              child: Container(
+                                  height: 1,
+                                  color: const Color(0xFFE2E8F0))),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Daftar dengan Google button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            context.push('/emergency-contact-setup');
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(
+                                color: Color(0xFFE2E8F0), width: 1.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.textPrimary,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Google "G" icon
+                              Container(
+                                width: 20,
+                                height: 20,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Text(
+                                  'G',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'LiberationSans',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF4285F4),
+                                    height: 1.25,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              const Text(
+                                'Daftar dengan Google',
+                                style: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -227,11 +277,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bluePrimary, width: 1.5),
+          borderSide:
+              const BorderSide(color: AppColors.bluePrimary, width: 1.5),
         ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -251,11 +303,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           fontSize: 14,
           color: AppColors.textMuted,
         ),
-        prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted, size: 20),
+        prefixIcon: const Icon(Icons.lock_outline,
+            color: AppColors.textMuted, size: 20),
         suffixIcon: GestureDetector(
           onTap: () => setState(() => _obscurePassword = !_obscurePassword),
           child: Icon(
-            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            _obscurePassword
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
             color: AppColors.textMuted,
             size: 20,
           ),
@@ -270,49 +325,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bluePrimary, width: 1.5),
+          borderSide:
+              const BorderSide(color: AppColors.bluePrimary, width: 1.5),
         ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-    );
-  }
-
-  Widget _buildRelationDropdown() {
-    return DropdownButtonFormField<String>(
-      initialValue: _selectedRelation.isEmpty ? null : _selectedRelation,
-      hint: const Text(
-        'Hubungan (mis. Ayah, Ibu, Saudara)',
-        style: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontSize: 14,
-          color: AppColors.textMuted,
-        ),
-      ),
-      icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textMuted),
-      decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.people_outline, color: AppColors.textMuted, size: 20),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bluePrimary, width: 1.5),
-        ),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      ),
-      items: ['Ayah', 'Ibu', 'Saudara', 'Kakak', 'Adik', 'Suami', 'Istri', 'Teman']
-          .map((r) => DropdownMenuItem(value: r, child: Text(r, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14))))
-          .toList(),
-      onChanged: (val) => setState(() => _selectedRelation = val ?? ''),
     );
   }
 }

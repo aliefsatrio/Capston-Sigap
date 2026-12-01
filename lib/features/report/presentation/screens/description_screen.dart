@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:typed_data';
 import 'dart:convert';
@@ -23,8 +22,7 @@ class DescriptionScreen extends StatefulWidget {
   });
 
   @override
-  State<DescriptionScreen> createState() =>
-      _DescriptionScreenState();
+  State<DescriptionScreen> createState() => _DescriptionScreenState();
 }
 
 class _DescriptionScreenState extends State<DescriptionScreen> {
@@ -32,10 +30,12 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
   bool _isLoadingAddress = true;
 
   final _controller = TextEditingController(
-    text: 'Kecelakaan di depan minimarket, ada motor jatuh dan mobil berhenti di dekat lokasi.',
+    text:
+        'Kecelakaan di depan minimarket, ada motor jatuh dan mobil berhenti di dekat lokasi.',
   );
 
   String _selectedCategory = 'Kecelakaan';
+  bool _isAnonymous = false;
 
   final List<String> _categories = [
     'Kecelakaan',
@@ -87,12 +87,11 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
             addressData['suburb'] ??
             addressData['neighbourhood'];
 
-        final kecamatan = addressData['subdistrict'] ??
-            addressData['city_district'];
+        final kecamatan =
+            addressData['subdistrict'] ?? addressData['city_district'];
 
-        final kota = addressData['city'] ??
-            addressData['town'] ??
-            addressData['county'];
+        final kota =
+            addressData['city'] ?? addressData['town'] ?? addressData['county'];
 
         final provinsi = addressData['state'];
 
@@ -111,8 +110,7 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
         setState(() {
           _address = parts.isNotEmpty
               ? parts.join(', ')
-              : (data['display_name'] ??
-                  'Nama alamat tidak ditemukan');
+              : (data['display_name'] ?? 'Nama alamat tidak ditemukan');
 
           _isLoadingAddress = false;
         });
@@ -270,7 +268,6 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                             size: 22,
                           ),
                           const SizedBox(width: 10),
-
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,7 +314,6 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                                       color: AppColors.textSecondarySlate,
                                     ),
                                   ),
-
                                   Text(
                                     'Longitude: ${widget.longitude!.toStringAsFixed(6)}',
                                     style: const TextStyle(
@@ -325,7 +321,6 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                                       color: AppColors.textSecondarySlate,
                                     ),
                                   ),
-
                                   if (widget.accuracy != null)
                                     Text(
                                       'Akurasi GPS: ±${widget.accuracy!.toStringAsFixed(1)} meter',
@@ -345,7 +340,6 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                               ],
                             ),
                           ),
-
                           const Icon(
                             Icons.gps_fixed,
                             color: Colors.green,
@@ -482,7 +476,111 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 20),
+
+                    // Opsi Anonim
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: _isAnonymous
+                            ? AppColors.bluePrimary.withValues(alpha: 0.05)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _isAnonymous
+                              ? AppColors.bluePrimary.withValues(alpha: 0.5)
+                              : const Color(0xFFE2E8F0),
+                          width: _isAnonymous ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: _isAnonymous
+                                  ? AppColors.bluePrimary
+                                      .withValues(alpha: 0.12)
+                                  : const Color(0xFFF1F5F9),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              _isAnonymous
+                                  ? Icons.visibility_off
+                                  : Icons.visibility_off_outlined,
+                              color: _isAnonymous
+                                  ? AppColors.bluePrimary
+                                  : AppColors.textMuted,
+                              size: 19,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Text(
+                                      'Kirim sebagai Anonim',
+                                      style: TextStyle(
+                                        fontFamily: 'PlusJakartaSans',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    if (_isAnonymous) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.bluePrimary,
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                        ),
+                                        child: const Text(
+                                          'AKTIF',
+                                          style: TextStyle(
+                                            fontFamily: 'PlusJakartaSans',
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'Nama Anda akan disamarkan sebagai "Warga Anonim" di feed publik.',
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 11,
+                                    color: AppColors.textSecondaryLight,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Switch(
+                            value: _isAnonymous,
+                            activeColor: AppColors.bluePrimary,
+                            activeTrackColor:
+                                AppColors.bluePrimary.withValues(alpha: 0.3),
+                            onChanged: (val) =>
+                                setState(() => _isAnonymous = val),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
 
                     // Upload button
                     SizedBox(
@@ -518,7 +616,6 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
           ],
         ),
       ),
-
       bottomNavigationBar: SigapBottomNav(
         currentIndex: 2,
         onTap: (i) {

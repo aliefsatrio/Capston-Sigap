@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:camera/camera.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
@@ -42,15 +41,13 @@ class _CameraScreenState extends State<CameraScreen> {
     }
 
     try {
-      bool serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         throw Exception('Layanan lokasi belum aktif.');
       }
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -164,8 +161,7 @@ class _CameraScreenState extends State<CameraScreen> {
         return;
       }
 
-      final XFile photo =
-          await _cameraController!.takePicture();
+      final XFile photo = await _cameraController!.takePicture();
 
       final photoBytes = await photo.readAsBytes();
 
@@ -434,8 +430,7 @@ class _CameraScreenState extends State<CameraScreen> {
                         )
                       : _currentPosition != null
                           ? Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
                                   'Lokasi GPS Terkini',

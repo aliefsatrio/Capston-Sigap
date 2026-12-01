@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AboutSigapScreen extends StatelessWidget {
   const AboutSigapScreen({super.key});
@@ -53,7 +52,6 @@ class AboutSigapScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 10),
-
                   Container(
                     width: 76,
                     height: 76,
@@ -81,9 +79,7 @@ class AboutSigapScreen extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-
                   const SizedBox(height: 14),
-
                   const Text(
                     'SIGAP',
                     style: TextStyle(
@@ -92,9 +88,7 @@ class AboutSigapScreen extends StatelessWidget {
                       color: Color(0xFF172033),
                     ),
                   ),
-
                   const SizedBox(height: 7),
-
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -113,9 +107,7 @@ class AboutSigapScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
                   const Text(
                     'Sistem Informasi Pelaporan Kejadian Darurat\n'
                     'untuk Mendukung Pelayanan Publik',
@@ -161,9 +153,7 @@ class AboutSigapScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 10),
-
                   const Text(
                     'SIGAP hadir untuk mempercepat respon tanggap '
                     'darurat terpadu lewat sinkronisasi panggilan '
@@ -178,9 +168,7 @@ class AboutSigapScreen extends StatelessWidget {
                       color: Color(0xFF806A72),
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   Row(
                     children: [
                       Expanded(

@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -292,8 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildActionCard(
               icon: Icons.near_me_outlined,
               title: 'Pelacakan GPS Presisi',
-              description:
-                  'Latar belakang untuk evaluasi cepat',
+              description: 'Latar belakang untuk evaluasi cepat',
               trailing: const Text(
                 'Selalu Izinkan  ›',
                 style: TextStyle(
@@ -309,8 +307,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildSwitchCard(
               icon: Icons.visibility_off_outlined,
               title: 'Samarkan Identitas',
-              description:
-                  'Tampilkan sebagai Akun Anonim di feed umum',
+              description: 'Tampilkan sebagai Akun Anonim di feed umum',
               value: _anonymousIdentity,
               onChanged: (v) => setState(() => _anonymousIdentity = v),
             ),
@@ -318,8 +315,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildSwitchCard(
               icon: Icons.fingerprint,
               title: 'Autentikasi Biometrik',
-              description:
-                  'Kunci aplikasi dengan Sidik Jari atau Face ID',
+              description: 'Kunci aplikasi dengan Sidik Jari atau Face ID',
               value: _biometric,
               onChanged: (v) => setState(() => _biometric = v),
             ),
@@ -638,9 +634,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           vertical: 7,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFFFE4E6)
-              : const Color(0xFFF1F2F8),
+          color: selected ? const Color(0xFFFFE4E6) : const Color(0xFFF1F2F8),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -648,9 +642,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(
             fontSize: 8,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? const Color(0xFFBE0028)
-                : const Color(0xFF64748B),
+            color: selected ? const Color(0xFFBE0028) : const Color(0xFF64748B),
           ),
         ),
       ),

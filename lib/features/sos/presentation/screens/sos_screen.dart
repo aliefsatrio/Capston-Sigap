@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -20,12 +20,14 @@ class SosScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Container(
-                      width: 36, height: 36,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                      child: const Icon(Icons.arrow_back,
+                          color: Colors.white, size: 18),
                     ),
                   ),
                 ],
@@ -88,7 +90,8 @@ class SosScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -100,16 +103,26 @@ class SosScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Kontak Darurat',
-                          style: TextStyle(fontFamily: 'LiberationSans', fontSize: 11, color: AppColors.textMuted),
+                          style: TextStyle(
+                              fontFamily: 'LiberationSans',
+                              fontSize: 11,
+                              color: AppColors.textMuted),
                         ),
                         SizedBox(height: 4),
                         Text(
                           'Ibu',
-                          style: TextStyle(fontFamily: 'LiberationSans', fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                          style: TextStyle(
+                              fontFamily: 'LiberationSans',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary),
                         ),
                         Text(
                           '+62 812-3456-7890',
-                          style: TextStyle(fontFamily: 'LiberationSans', fontSize: 13, color: AppColors.textSecondarySlate),
+                          style: TextStyle(
+                              fontFamily: 'LiberationSans',
+                              fontSize: 13,
+                              color: AppColors.textSecondarySlate),
                         ),
                       ],
                     ),
@@ -118,7 +131,8 @@ class SosScreen extends StatelessWidget {
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Menghubungi Kontak Darurat: Ibu (+62 812-3456-7890)...'),
+                            content: Text(
+                                'Menghubungi Kontak Darurat: Ibu (+62 812-3456-7890)...'),
                             backgroundColor: Color(0xFF1D4ED8),
                             duration: Duration(seconds: 2),
                           ),
@@ -137,7 +151,8 @@ class SosScreen extends StatelessWidget {
 
             // Home indicator
             Container(
-              width: 128, height: 4,
+              width: 128,
+              height: 4,
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.4),
@@ -156,7 +171,10 @@ class SosScreen extends StatelessWidget {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('MODE DEMO', style: TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w700)),
+            title: const Text('MODE DEMO',
+                style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w700)),
             content: const Text(
               'Ini adalah simulasi. Tidak ada pesan darurat yang dikirim.',
               style: TextStyle(fontFamily: 'PlusJakartaSans'),
@@ -164,7 +182,8 @@ class SosScreen extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK', style: TextStyle(fontFamily: 'PlusJakartaSans')),
+                child: const Text('OK',
+                    style: TextStyle(fontFamily: 'PlusJakartaSans')),
               ),
             ],
           ),
@@ -175,7 +194,8 @@ class SosScreen extends StatelessWidget {
         children: [
           // Outer ring 3
           Container(
-            width: 180, height: 180,
+            width: 180,
+            height: 180,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white.withValues(alpha: 0.1),
@@ -183,7 +203,8 @@ class SosScreen extends StatelessWidget {
           ),
           // Outer ring 2
           Container(
-            width: 150, height: 150,
+            width: 150,
+            height: 150,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white.withValues(alpha: 0.15),
@@ -191,7 +212,8 @@ class SosScreen extends StatelessWidget {
           ),
           // Outer ring 1
           Container(
-            width: 120, height: 120,
+            width: 120,
+            height: 120,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: Color(0xFFCC1C1C),
@@ -199,7 +221,8 @@ class SosScreen extends StatelessWidget {
           ),
           // Inner button
           Container(
-            width: 96, height: 96,
+            width: 96,
+            height: 96,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: Color(0xFFB01818),

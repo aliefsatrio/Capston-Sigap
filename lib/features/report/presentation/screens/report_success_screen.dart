@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
@@ -40,7 +40,8 @@ class ReportSuccessScreen extends StatelessWidget {
                               color: AppColors.redPrimary,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.check, color: Colors.white, size: 36),
+                            child: const Icon(Icons.check,
+                                color: Colors.white, size: 36),
                           ),
                         ),
                       ],
@@ -91,12 +92,16 @@ class ReportSuccessScreen extends StatelessWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.redPrimary,
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(100)),
                             elevation: 0,
                           ),
                           child: const Text(
                             'Lihat Laporan Saya',
-                            style: TextStyle(fontFamily: 'LiberationSans', fontSize: 15, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                                fontFamily: 'LiberationSans',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),
@@ -120,11 +125,11 @@ class ReportSuccessScreen extends StatelessWidget {
         onTap: (i) {
           if (i == 0) {
             context.go('/home');
-          // ignore: curly_braces_in_flow_control_structures
-          } else if (i == 1) context.push('/first-aid');
-          // ignore: curly_braces_in_flow_control_structures
-          else if (i == 3) context.push('/community');
-          
+          } else if (i == 1) {
+            context.push('/first-aid');
+          } else if (i == 3) {
+            context.push('/community');
+          }
         },
         variant: SigapNavVariant.home,
       ),
@@ -153,13 +158,20 @@ class ReportSuccessScreen extends StatelessWidget {
 class _ConfettiPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final colors = [AppColors.redPrimary, AppColors.redSurface1, const Color(0xFFFFB3B3), const Color(0xFFFF8A80)];
+    final colors = [
+      AppColors.redPrimary,
+      AppColors.redSurface1,
+      const Color(0xFFFFB3B3),
+      const Color(0xFFFF8A80)
+    ];
     final center = Offset(size.width / 2, size.height / 2);
     const r = 70.0;
 
     for (int i = 0; i < 12; i++) {
-      final ox = center.dx + (r + 20) * (i % 2 == 0 ? 1 : -1) * (0.5 + (i % 3) * 0.3);
-      final oy = center.dy + (r + 20) * (0.5 + (i % 4) * 0.2) * (i < 6 ? -1 : 1);
+      final ox =
+          center.dx + (r + 20) * (i % 2 == 0 ? 1 : -1) * (0.5 + (i % 3) * 0.3);
+      final oy =
+          center.dy + (r + 20) * (0.5 + (i % 4) * 0.2) * (i < 6 ? -1 : 1);
       canvas.drawCircle(
         Offset(ox, oy),
         3 + (i % 3).toDouble(),

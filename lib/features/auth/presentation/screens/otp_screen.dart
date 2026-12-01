@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -84,7 +84,8 @@ class _OtpScreenState extends State<OtpScreen> {
                           borderRadius: BorderRadius.circular(10),
                           color: Colors.white,
                         ),
-                        child: const Icon(Icons.arrow_back, size: 18, color: AppColors.textPrimary),
+                        child: const Icon(Icons.arrow_back,
+                            size: 18, color: AppColors.textPrimary),
                       ),
                     ),
                     const Text(
@@ -97,7 +98,8 @@ class _OtpScreenState extends State<OtpScreen> {
                         letterSpacing: 0.5,
                       ),
                     ),
-                    const Icon(Icons.shield, color: AppColors.redPrimary, size: 22),
+                    const Icon(Icons.shield,
+                        color: AppColors.redPrimary, size: 22),
                   ],
                 ),
 
@@ -115,7 +117,8 @@ class _OtpScreenState extends State<OtpScreen> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        const Icon(Icons.shield_outlined, color: AppColors.bluePrimary, size: 44),
+                        const Icon(Icons.shield_outlined,
+                            color: AppColors.bluePrimary, size: 44),
                         Positioned(
                           bottom: 14,
                           right: 14,
@@ -126,7 +129,8 @@ class _OtpScreenState extends State<OtpScreen> {
                               color: AppColors.redPrimary,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.check, color: Colors.white, size: 14),
+                            child: const Icon(Icons.check,
+                                color: Colors.white, size: 14),
                           ),
                         ),
                       ],
@@ -139,7 +143,9 @@ class _OtpScreenState extends State<OtpScreen> {
                 // Title — changes based on mode
                 Center(
                   child: Text(
-                    _isWhatsApp ? 'Verifikasi OTP Via Whatsapp' : 'Verifikasi OTP Via Email',
+                    _isWhatsApp
+                        ? 'Verifikasi OTP Via Whatsapp'
+                        : 'Verifikasi OTP Via Email',
                     style: const TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 22,
@@ -171,7 +177,8 @@ class _OtpScreenState extends State<OtpScreen> {
                 // Edit shortcut link (Capsule button)
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEFF6FF),
                       borderRadius: BorderRadius.circular(20),
@@ -180,7 +187,8 @@ class _OtpScreenState extends State<OtpScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.edit, size: 13, color: AppColors.bluePrimary),
+                        const Icon(Icons.edit,
+                            size: 13, color: AppColors.bluePrimary),
                         const SizedBox(width: 6),
                         Text(
                           _isWhatsApp ? 'Nomer' : 'Email',
@@ -232,7 +240,9 @@ class _OtpScreenState extends State<OtpScreen> {
                           Icon(
                             Icons.email_outlined,
                             size: 15,
-                            color: !_isWhatsApp ? AppColors.redPrimary : AppColors.textSecondaryLight,
+                            color: !_isWhatsApp
+                                ? AppColors.redPrimary
+                                : AppColors.textSecondaryLight,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -240,8 +250,12 @@ class _OtpScreenState extends State<OtpScreen> {
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
-                              fontWeight: !_isWhatsApp ? FontWeight.w700 : FontWeight.w400,
-                              color: !_isWhatsApp ? AppColors.redPrimary : AppColors.textSecondaryLight,
+                              fontWeight: !_isWhatsApp
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                              color: !_isWhatsApp
+                                  ? AppColors.redPrimary
+                                  : AppColors.textSecondaryLight,
                             ),
                           ),
                         ],
@@ -249,7 +263,8 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('•', style: TextStyle(color: AppColors.textMuted)),
+                      child: Text('•',
+                          style: TextStyle(color: AppColors.textMuted)),
                     ),
                     GestureDetector(
                       onTap: () => setState(() => _isWhatsApp = true),
@@ -259,7 +274,9 @@ class _OtpScreenState extends State<OtpScreen> {
                           Icon(
                             Icons.chat_bubble_outline,
                             size: 15,
-                            color: _isWhatsApp ? const Color(0xFF25D366) : AppColors.textSecondaryLight,
+                            color: _isWhatsApp
+                                ? const Color(0xFF25D366)
+                                : AppColors.textSecondaryLight,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -267,8 +284,12 @@ class _OtpScreenState extends State<OtpScreen> {
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
-                              fontWeight: _isWhatsApp ? FontWeight.w700 : FontWeight.w400,
-                              color: _isWhatsApp ? const Color(0xFF25D366) : AppColors.textSecondaryLight,
+                              fontWeight: _isWhatsApp
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                              color: _isWhatsApp
+                                  ? const Color(0xFF25D366)
+                                  : AppColors.textSecondaryLight,
                             ),
                           ),
                         ],
@@ -284,7 +305,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () => context.push('/gps-activation'),
+                    onPressed: () => context.push('/emergency-contact-setup'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.redPrimary,
                       foregroundColor: Colors.white,
@@ -318,7 +339,8 @@ class _OtpScreenState extends State<OtpScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.shield_outlined, size: 16, color: AppColors.bluePrimary),
+                          Icon(Icons.shield_outlined,
+                              size: 16, color: AppColors.bluePrimary),
                           SizedBox(width: 8),
                           Text(
                             'Jaminan Privasi & Validitas',
@@ -379,7 +401,6 @@ class _OtpScreenState extends State<OtpScreen> {
       ),
     );
   }
-
 
   Widget _buildOtpBox(int index) {
     final isActive = index == 3;

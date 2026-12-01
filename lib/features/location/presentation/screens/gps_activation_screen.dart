@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -27,12 +27,14 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Container(
-                      width: 36, height: 36,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.arrow_back, size: 18, color: AppColors.textPrimary),
+                      child: const Icon(Icons.arrow_back,
+                          size: 18, color: AppColors.textPrimary),
                     ),
                   ),
                   const Spacer(),
@@ -46,7 +48,8 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.shield, color: AppColors.redPrimary, size: 16),
+                  const Icon(Icons.shield,
+                      color: AppColors.redPrimary, size: 16),
                 ],
               ),
             ),
@@ -65,13 +68,15 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildBadge(Icons.my_location, 'Radius: ± 3-5 meter', AppColors.bluePrimary, AppColors.blueSurface1),
+                          _buildBadge(Icons.my_location, 'Radius: ± 3-5 meter',
+                              AppColors.bluePrimary, AppColors.blueSurface1),
                         ],
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: AppColors.redSurface1,
                         borderRadius: BorderRadius.circular(100),
@@ -79,7 +84,8 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.redPrimary),
+                          Icon(Icons.warning_amber_rounded,
+                              size: 14, color: AppColors.redPrimary),
                           SizedBox(width: 4),
                           Text(
                             'Wajib untuk Respon Cepat Darurat',
@@ -120,12 +126,18 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                                 height: 1.6,
                               ),
                               children: [
-                                TextSpan(text: 'SIGAP memerlukan akses GPS presisi tinggi real-time untuk mendeteksi posisi akurat Anda saat menekan '),
+                                TextSpan(
+                                    text:
+                                        'SIGAP memerlukan akses GPS presisi tinggi real-time untuk mendeteksi posisi akurat Anda saat menekan '),
                                 TextSpan(
                                   text: 'Tombol Darurat',
-                                  style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.redPrimary),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.redPrimary),
                                 ),
-                                TextSpan(text: ' dan menyematkan koordinat otomatis pada setiap laporan foto kejadian.'),
+                                TextSpan(
+                                    text:
+                                        ' dan menyematkan koordinat otomatis pada setiap laporan foto kejadian.'),
                               ],
                             ),
                           ),
@@ -137,21 +149,24 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                             icon: Icons.gps_fixed,
                             iconColor: AppColors.redPrimary,
                             title: 'Presisi Tim Penyelamat',
-                            description: 'Polisi, Damkar, dan Ambulans terdekat langsung mengarah ke titik koordinat tepat tanpa menunggu konfirmasi alamat verbal.',
+                            description:
+                                'Polisi, Damkar, dan Ambulans terdekat langsung mengarah ke titik koordinat tepat tanpa menunggu konfirmasi alamat verbal.',
                           ),
                           const SizedBox(height: 12),
                           _buildBenefitCard(
                             icon: Icons.notifications_active_outlined,
                             iconColor: AppColors.amber,
                             title: 'Notifikasi Bencana Sekitar',
-                            description: 'Peringatan dini otomatis insiden bencana, kebakaran, atau kecelakaan dalam radius 2-5 km dari zona Anda saat ini.',
+                            description:
+                                'Peringatan dini otomatis insiden bencana, kebakaran, atau kecelakaan dalam radius 2-5 km dari zona Anda saat ini.',
                           ),
                           const SizedBox(height: 12),
                           _buildBenefitCard(
                             icon: Icons.verified_outlined,
                             iconColor: AppColors.green,
                             title: 'Validasi Foto Otomatis',
-                            description: 'Mencegah laporan palsu dengan penyematan metadata geotagging terenkripsi langsung dari sensor kamera perangkat.',
+                            description:
+                                'Mencegah laporan palsu dengan penyematan metadata geotagging terenkripsi langsung dari sensor kamera perangkat.',
                           ),
 
                           const SizedBox(height: 20),
@@ -179,7 +194,8 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.redPrimary,
                                 foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(100)),
                                 elevation: 0,
                               ),
                             ),
@@ -287,13 +303,19 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
   Widget _buildBadge(IconData icon, String label, Color iconColor, Color bg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(100)),
+      decoration:
+          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(100)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: iconColor),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, color: iconColor, fontWeight: FontWeight.w600)),
+          Text(label,
+              style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 11,
+                  color: iconColor,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -316,7 +338,8 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36, height: 36,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
@@ -328,9 +351,19 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                Text(title,
+                    style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary)),
                 const SizedBox(height: 4),
-                Text(description, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, color: AppColors.textSecondaryLight, height: 1.5)),
+                Text(description,
+                    style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 12,
+                        color: AppColors.textSecondaryLight,
+                        height: 1.5)),
               ],
             ),
           ),
@@ -345,7 +378,12 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 2))
+        ],
       ),
       child: Column(
         children: [
@@ -361,7 +399,11 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                 SizedBox(width: 8),
                 Text(
                   'Dialog Izin Sistem (Android/iOS)',
-                  style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -373,19 +415,29 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
               children: [
                 const Text(
                   'Izinkan SIGAP mengakses perkiraan dan presisi lokasi perangkat ini?',
-                  style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13, color: AppColors.textPrimary, height: 1.5),
+                  style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.5),
                 ),
                 const SizedBox(height: 12),
                 // Option 1
                 GestureDetector(
-                  onTap: () => setState(() => _selectedPermission = 'while_using'),
+                  onTap: () =>
+                      setState(() => _selectedPermission = 'while_using'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: _selectedPermission == 'while_using' ? AppColors.blueSurface1 : Colors.white,
+                      color: _selectedPermission == 'while_using'
+                          ? AppColors.blueSurface1
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: _selectedPermission == 'while_using' ? AppColors.bluePrimary : const Color(0xFFE2E8F0),
+                        color: _selectedPermission == 'while_using'
+                            ? AppColors.bluePrimary
+                            : const Color(0xFFE2E8F0),
                       ),
                     ),
                     child: Row(
@@ -396,13 +448,16 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
-                              color: _selectedPermission == 'while_using' ? AppColors.bluePrimary : AppColors.textPrimary,
+                              color: _selectedPermission == 'while_using'
+                                  ? AppColors.bluePrimary
+                                  : AppColors.textPrimary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                         if (_selectedPermission == 'while_using')
-                          const Icon(Icons.check_circle, color: AppColors.bluePrimary, size: 20),
+                          const Icon(Icons.check_circle,
+                              color: AppColors.bluePrimary, size: 20),
                       ],
                     ),
                   ),
@@ -412,12 +467,17 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                 GestureDetector(
                   onTap: () => setState(() => _selectedPermission = 'once'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: _selectedPermission == 'once' ? AppColors.blueSurface1 : Colors.white,
+                      color: _selectedPermission == 'once'
+                          ? AppColors.blueSurface1
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: _selectedPermission == 'once' ? AppColors.bluePrimary : const Color(0xFFE2E8F0),
+                        color: _selectedPermission == 'once'
+                            ? AppColors.bluePrimary
+                            : const Color(0xFFE2E8F0),
                       ),
                     ),
                     child: Row(
@@ -428,21 +488,32 @@ class _GpsActivationScreenState extends State<GpsActivationScreen> {
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
-                              color: _selectedPermission == 'once' ? AppColors.bluePrimary : AppColors.textPrimary,
+                              color: _selectedPermission == 'once'
+                                  ? AppColors.bluePrimary
+                                  : AppColors.textPrimary,
                             ),
                           ),
                         ),
                         Container(
-                          width: 20, height: 20,
+                          width: 20,
+                          height: 20,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: _selectedPermission == 'once' ? AppColors.bluePrimary : const Color(0xFFCBD5E1),
+                              color: _selectedPermission == 'once'
+                                  ? AppColors.bluePrimary
+                                  : const Color(0xFFCBD5E1),
                               width: 2,
                             ),
                           ),
                           child: _selectedPermission == 'once'
-                              ? Center(child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: AppColors.bluePrimary, shape: BoxShape.circle)))
+                              ? Center(
+                                  child: Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: const BoxDecoration(
+                                          color: AppColors.bluePrimary,
+                                          shape: BoxShape.circle)))
                               : null,
                         ),
                       ],

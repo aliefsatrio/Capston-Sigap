@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -20,8 +19,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _emailController =
       TextEditingController(text: 'syifakhaerunisa@gmail.com');
 
-  final TextEditingController _alamatController =
-      TextEditingController(
+  final TextEditingController _alamatController = TextEditingController(
     text: 'Jl. Pemuda No. 42, Kel. Mintaragen, Kec. Tegal Timur, Kota Tegal',
   );
 
@@ -558,9 +556,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
-            color: selected
-                ? const Color(0xFFFFDCDD)
-                : const Color(0xFFF0F0FF),
+            color: selected ? const Color(0xFFFFDCDD) : const Color(0xFFF0F0FF),
             borderRadius: BorderRadius.circular(7),
           ),
           child: Row(

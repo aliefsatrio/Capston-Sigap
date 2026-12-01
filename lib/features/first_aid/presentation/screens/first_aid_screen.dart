@@ -1,6 +1,6 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
@@ -24,19 +24,40 @@ class FirstAidScreen extends StatelessWidget {
                   const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('SIGAP', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.bluePrimary)),
-                      Text('Beranda', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, color: AppColors.textMuted)),
+                      Text('SIGAP',
+                          style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.bluePrimary)),
+                      Text('Beranda',
+                          style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 12,
+                              color: AppColors.textMuted)),
                     ],
                   ),
                   const Spacer(),
                   Stack(children: [
-                    //bentuk kartu 
+                    //bentuk kartu
                     Container(
-                      width: 36, height: 36,
-                      decoration: BoxDecoration(color: AppColors.bgGrey, borderRadius: BorderRadius.circular(10)),
-                      child: const Icon(Icons.notifications_outlined, size: 20, color: AppColors.textSecondarySlate),
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                          color: AppColors.bgGrey,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.notifications_outlined,
+                          size: 20, color: AppColors.textSecondarySlate),
                     ),
-                    Positioned(top: 6, right: 6, child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.redPrimary, shape: BoxShape.circle))),
+                    Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                                color: AppColors.redPrimary,
+                                shape: BoxShape.circle))),
                   ]),
                   const SizedBox(width: 10),
                   GestureDetector(
@@ -44,7 +65,11 @@ class FirstAidScreen extends StatelessWidget {
                     child: const CircleAvatar(
                       radius: 18,
                       backgroundColor: Color(0xFFFFDDBB),
-                      child: Text('S', style: TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w700, color: Color(0xFF7C4A00))),
+                      child: Text('S',
+                          style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF7C4A00))),
                     ),
                   ),
                 ],
@@ -68,9 +93,13 @@ class FirstAidScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 44, height: 44,
-                            decoration: BoxDecoration(color: AppColors.blueSurface1, borderRadius: BorderRadius.circular(12)),
-                            child: const Icon(Icons.smart_toy_outlined, color: AppColors.bluePrimary, size: 24),
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                                color: AppColors.blueSurface1,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: const Icon(Icons.smart_toy_outlined,
+                                color: AppColors.bluePrimary, size: 24),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -79,18 +108,36 @@ class FirstAidScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Text('SIGAP AI Assistant', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                                    const Text('SIGAP AI Assistant',
+                                        style: TextStyle(
+                                            fontFamily: 'PlusJakartaSans',
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary)),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(color: AppColors.redPrimary, borderRadius: BorderRadius.circular(4)),
-                                      child: const Text('112', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                          color: AppColors.redPrimary,
+                                          borderRadius:
+                                              BorderRadius.circular(4)),
+                                      child: const Text('112',
+                                          style: TextStyle(
+                                              fontFamily: 'PlusJakartaSans',
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white)),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 2),
-                                const Text('Siap Siaga 24 Jam • Respon Medis Cepat',
-                                    style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, color: AppColors.textMuted)),
+                                const Text(
+                                    'Siap Siaga 24 Jam • Respon Medis Cepat',
+                                    style: TextStyle(
+                                        fontFamily: 'PlusJakartaSans',
+                                        fontSize: 11,
+                                        color: AppColors.textMuted)),
                               ],
                             ),
                           ),
@@ -100,8 +147,6 @@ class FirstAidScreen extends StatelessWidget {
 
                     const SizedBox(height: 10),
 
-
-
                     const SizedBox(height: 14),
 
                     // Topics
@@ -109,11 +154,20 @@ class FirstAidScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text('TOPIK DARURAT MEDIS CEPAT (P3K)',
-                              style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+                              style: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textMuted)),
                         ),
-                        Text('Geser', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, color: AppColors.bluePrimary)),
+                        Text('Geser',
+                            style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 11,
+                                color: AppColors.bluePrimary)),
                         SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 14, color: AppColors.bluePrimary),
+                        Icon(Icons.chevron_right,
+                            size: 14, color: AppColors.bluePrimary),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -166,9 +220,10 @@ class FirstAidScreen extends StatelessWidget {
               onTap: (i) {
                 if (i == 0) {
                   context.go('/home');
-                } else if (i == 2) context.push('/camera');
-                
-                else if (i == 3) context.push('/community');
+                } else if (i == 2)
+                  context.push('/camera');
+                else if (i == 3)
+                  context.push('/community');
                 else if (i == 4) context.push('/history');
               },
               variant: SigapNavVariant.home,
@@ -187,7 +242,8 @@ class FirstAidScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: isActive ? AppColors.redPrimary : Colors.white,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: isActive ? AppColors.redPrimary : const Color(0xFFE2E8F0)),
+          border: Border.all(
+              color: isActive ? AppColors.redPrimary : const Color(0xFFE2E8F0)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -196,10 +252,13 @@ class FirstAidScreen extends StatelessWidget {
               const Icon(Icons.check, size: 12, color: Colors.white),
               const SizedBox(width: 4),
             ],
-            Text(label, style: TextStyle(
-              fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: FontWeight.w600,
-              color: isActive ? Colors.white : AppColors.textSecondarySlate,
-            )),
+            Text(label,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isActive ? Colors.white : AppColors.textSecondarySlate,
+                )),
           ],
         ),
       ),
@@ -213,9 +272,12 @@ class FirstAidScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 32, height: 32,
-            decoration: const BoxDecoration(color: AppColors.blueSurface1, shape: BoxShape.circle),
-            child: const Icon(Icons.smart_toy_outlined, color: AppColors.bluePrimary, size: 16),
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(
+                color: AppColors.blueSurface1, shape: BoxShape.circle),
+            child: const Icon(Icons.smart_toy_outlined,
+                color: AppColors.bluePrimary, size: 16),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -233,10 +295,19 @@ class FirstAidScreen extends StatelessWidget {
                     ),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  child: Text(text, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13, color: AppColors.textPrimary, height: 1.5)),
+                  child: Text(text,
+                      style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 13,
+                          color: AppColors.textPrimary,
+                          height: 1.5)),
                 ),
                 const SizedBox(height: 4),
-                Text(time, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, color: AppColors.textMuted)),
+                Text(time,
+                    style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10,
+                        color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -268,42 +339,83 @@ class FirstAidScreen extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      width: 32, height: 32,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                      child: const Icon(Icons.play_arrow, color: Colors.white, size: 18),
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          shape: BoxShape.circle),
+                      child: const Icon(Icons.play_arrow,
+                          color: Colors.white, size: 18),
                     ),
                     const SizedBox(width: 8),
                     // Waveform
                     Expanded(
                       child: Row(
                         children: List.generate(20, (i) {
-                          final h = [4.0, 8.0, 12.0, 16.0, 20.0, 14.0, 10.0, 18.0, 6.0, 22.0,
-                            16.0, 12.0, 20.0, 8.0, 14.0, 18.0, 10.0, 16.0, 6.0, 12.0][i];
+                          final h = [
+                            4.0,
+                            8.0,
+                            12.0,
+                            16.0,
+                            20.0,
+                            14.0,
+                            10.0,
+                            18.0,
+                            6.0,
+                            22.0,
+                            16.0,
+                            12.0,
+                            20.0,
+                            8.0,
+                            14.0,
+                            18.0,
+                            10.0,
+                            16.0,
+                            6.0,
+                            12.0
+                          ][i];
                           return Expanded(
                             child: Container(
                               margin: const EdgeInsets.symmetric(horizontal: 1),
                               height: h,
-                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(2)),
+                              decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  borderRadius: BorderRadius.circular(2)),
                             ),
                           );
                         }),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text('0:14', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, color: Colors.white70)),
+                    const Text('0:14',
+                        style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 11,
+                            color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6)),
                   child: const Text('TRANSKRIP SUARA OTOMATIS',
-                      style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white70)),
+                      style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white70)),
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   '"Tolong! Korban kecelakaan motor tergeletak di tepi jalan, tidak sadar dan ada pendarahan cukup deras di lengan kanan."',
-                  style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, color: Colors.white, height: 1.5),
+                  style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 12,
+                      color: Colors.white,
+                      height: 1.5),
                 ),
                 const SizedBox(height: 8),
                 const Row(
@@ -312,7 +424,10 @@ class FirstAidScreen extends StatelessWidget {
                     SizedBox(width: 4),
                     Expanded(
                       child: Text('Jl. Pancasila No. 12 (Akurasi GPS 3m)',
-                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, color: Colors.white70)),
+                          style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 10,
+                              color: Colors.white70)),
                     ),
                   ],
                 ),
@@ -320,7 +435,11 @@ class FirstAidScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text('09:41 WIB • Terkirim', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, color: AppColors.textMuted)),
+          const Text('09:41 WIB • Terkirim',
+              style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 10,
+                  color: AppColors.textMuted)),
         ],
       ),
     );
@@ -341,15 +460,31 @@ class FirstAidScreen extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.redSurface1, borderRadius: BorderRadius.circular(6)),
-                  child: const Text('Tindakan Darurat Prioritas 1', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.redPrimary)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: AppColors.redSurface1,
+                      borderRadius: BorderRadius.circular(6)),
+                  child: const Text('Tindakan Darurat Prioritas 1',
+                      style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.redPrimary)),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.blueSurface1, borderRadius: BorderRadius.circular(6)),
-                  child: const Text('Langkah Medis Lapangan', style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.bluePrimary)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: AppColors.blueSurface1,
+                      borderRadius: BorderRadius.circular(6)),
+                  child: const Text('Langkah Medis Lapangan',
+                      style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.bluePrimary)),
                 ),
               ],
             ),
@@ -358,7 +493,11 @@ class FirstAidScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 14),
             child: Text(
               'Panduan Tanggap: Korban Tak Sadar & Pendarahan Lengan',
-              style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+              style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary),
             ),
           ),
           const SizedBox(height: 14),
@@ -377,11 +516,15 @@ class FirstAidScreen extends StatelessWidget {
                 onPressed: () {},
                 icon: const Icon(Icons.volume_up_outlined, size: 16),
                 label: const Text('Dengarkan Instruksi Suara (Voice Assistant)',
-                    style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.bluePrimary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(100)),
                   elevation: 0,
                 ),
               ),
@@ -393,8 +536,11 @@ class FirstAidScreen extends StatelessWidget {
               children: [
                 Icon(Icons.access_time, size: 12, color: AppColors.textMuted),
                 SizedBox(width: 4),
-                Text('Baru saja • Berdasarkan protokol medis PMI & Kemkes',
-                    style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 10, color: AppColors.textMuted)),
+                Text('Baru saja • Berdasarkan protokol medis darurat & Kemkes',
+                    style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10,
+                        color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -410,10 +556,17 @@ class FirstAidScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 24, height: 24,
-            decoration: const BoxDecoration(color: AppColors.redPrimary, shape: BoxShape.circle),
+            width: 24,
+            height: 24,
+            decoration: const BoxDecoration(
+                color: AppColors.redPrimary, shape: BoxShape.circle),
             child: Center(
-              child: Text('$number', style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+              child: Text('$number',
+                  style: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white)),
             ),
           ),
           const SizedBox(width: 10),
@@ -421,9 +574,19 @@ class FirstAidScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                Text(title,
+                    style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary)),
                 const SizedBox(height: 4),
-                Text(desc, style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, color: AppColors.textSecondarySlate, height: 1.5)),
+                Text(desc,
+                    style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 12,
+                        color: AppColors.textSecondarySlate,
+                        height: 1.5)),
               ],
             ),
           ),
@@ -448,11 +611,15 @@ class FirstAidScreen extends StatelessWidget {
                 child: const Row(
                   children: [
                     SizedBox(width: 16),
-                    Icon(Icons.image_outlined, size: 18, color: AppColors.textMuted),
+                    Icon(Icons.image_outlined,
+                        size: 18, color: AppColors.textMuted),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text('Ketik gejala atau situasi...',
-                          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 13, color: AppColors.textMuted)),
+                          style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 13,
+                              color: AppColors.textMuted)),
                     ),
                   ],
                 ),
@@ -460,8 +627,10 @@ class FirstAidScreen extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Container(
-              width: 48, height: 48,
-              decoration: const BoxDecoration(color: AppColors.redPrimary, shape: BoxShape.circle),
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                  color: AppColors.redPrimary, shape: BoxShape.circle),
               child: const Icon(Icons.mic, color: Colors.white, size: 22),
             ),
           ],
@@ -470,7 +639,10 @@ class FirstAidScreen extends StatelessWidget {
         const Text(
           'Tahan ikon Mikrofon untuk rekam suara darurat langsung ke petugas.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, color: AppColors.textMuted),
+          style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 11,
+              color: AppColors.textMuted),
         ),
       ],
     );

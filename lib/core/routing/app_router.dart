@@ -6,6 +6,7 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
+import '../../features/auth/presentation/screens/emergency_contact_setup_screen.dart';
 import '../../features/location/presentation/screens/gps_activation_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/sos/presentation/screens/sos_screen.dart';
@@ -32,6 +33,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (ctx, state) => const RegisterScreen()),
       GoRoute(path: '/login', builder: (ctx, state) => const LoginScreen()),
       GoRoute(path: '/otp', builder: (ctx, state) => const OtpScreen()),
+      GoRoute(path: '/emergency-contact-setup', builder: (ctx, state) => const EmergencyContactSetupScreen()),
       GoRoute(path: '/gps-activation', builder: (ctx, state) => const GpsActivationScreen()),
       GoRoute(path: '/home', builder: (ctx, state) => const HomeScreen()),
       GoRoute(path: '/sos', builder: (ctx, state) => const SosScreen()),

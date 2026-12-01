@@ -54,15 +54,6 @@ class MockEmergencyServiceRepository implements EmergencyServiceRepository {
         latitude: -6.8750,
         longitude: 109.1210,
       ),
-      EmergencyServiceItem(
-        id: '4',
-        name: 'PMI',
-        distance: '2,8 km',
-        category: 'ambulance',
-        phoneNumber: '0283-356123',
-        latitude: -6.8840,
-        longitude: 109.1300,
-      ),
     ];
   }
 }

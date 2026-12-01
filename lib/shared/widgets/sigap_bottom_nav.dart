@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Komponen Bottom Navigation Bar reusable SIGAP
 /// Mendukung beberapa varian sesuai desain Figma
 enum SigapNavVariant {
-  home,         // Beranda, P3K/Bot, +Lapor, Komunitas, Riwayat
-  services,     // Beranda, Lapor, Komunitas, Riwayat, Profil
+  home, // Beranda, P3K/Bot, +Lapor, Komunitas, Riwayat
+  services, // Beranda, Lapor, Komunitas, Riwayat, Profil
 }
 
 class SigapBottomNav extends StatelessWidget {
@@ -45,11 +45,27 @@ class SigapBottomNav extends StatelessWidget {
   List<Widget> _buildHomeNavItems() {
     // Beranda, P3K/Bot, +Lapor (center), Komunitas, Riwayat
     final items = [
-      _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'Beranda', index: 0),
-      _NavItem(icon: Icons.chat_bubble_outline, activeIcon: Icons.chat_bubble, label: 'P3K/Bot', index: 1),
+      _NavItem(
+          icon: Icons.home_outlined,
+          activeIcon: Icons.home,
+          label: 'Beranda',
+          index: 0),
+      _NavItem(
+          icon: Icons.chat_bubble_outline,
+          activeIcon: Icons.chat_bubble,
+          label: 'P3K/Bot',
+          index: 1),
       null, // center lapor button
-      _NavItem(icon: Icons.people_outline, activeIcon: Icons.people, label: 'Komunitas', index: 3),
-      _NavItem(icon: Icons.history_outlined, activeIcon: Icons.history, label: 'Riwayat', index: 4),
+      _NavItem(
+          icon: Icons.people_outline,
+          activeIcon: Icons.people,
+          label: 'Komunitas',
+          index: 3),
+      _NavItem(
+          icon: Icons.history_outlined,
+          activeIcon: Icons.history,
+          label: 'Riwayat',
+          index: 4),
     ];
 
     return [
@@ -64,11 +80,27 @@ class SigapBottomNav extends StatelessWidget {
   List<Widget> _buildServicesNavItems() {
     // Beranda, Lapor, Komunitas, Riwayat, Profil
     final items = [
-      _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'Beranda', index: 0),
+      _NavItem(
+          icon: Icons.home_outlined,
+          activeIcon: Icons.home,
+          label: 'Beranda',
+          index: 0),
       null, // center lapor
-      _NavItem(icon: Icons.people_outline, activeIcon: Icons.people, label: 'Komunitas', index: 2),
-      _NavItem(icon: Icons.history_outlined, activeIcon: Icons.history, label: 'Riwayat', index: 3),
-      _NavItem(icon: Icons.person_outline, activeIcon: Icons.person, label: 'Profil', index: 4),
+      _NavItem(
+          icon: Icons.people_outline,
+          activeIcon: Icons.people,
+          label: 'Komunitas',
+          index: 2),
+      _NavItem(
+          icon: Icons.history_outlined,
+          activeIcon: Icons.history,
+          label: 'Riwayat',
+          index: 3),
+      _NavItem(
+          icon: Icons.person_outline,
+          activeIcon: Icons.person,
+          label: 'Profil',
+          index: 4),
     ];
 
     return [
@@ -80,7 +112,8 @@ class SigapBottomNav extends StatelessWidget {
     ];
   }
 
-  static Widget _buildNavItemWidget(_NavItem item, int currentIndex, ValueChanged<int> onTap) {
+  static Widget _buildNavItemWidget(
+      _NavItem item, int currentIndex, ValueChanged<int> onTap) {
     final isActive = currentIndex == item.index;
     return Expanded(
       child: GestureDetector(

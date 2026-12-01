@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BantuanScreen extends StatefulWidget {
   const BantuanScreen({super.key});
@@ -15,32 +14,25 @@ class _BantuanScreenState extends State<BantuanScreen> {
     {
       'question':
           'Bagaimana cara menekan tombol darurat SOS jika tidak ada internet?',
-      'answer':
-          'Buka halaman SOS dan tekan tombol darurat. Namun, pengiriman '
+      'answer': 'Buka halaman SOS dan tekan tombol darurat. Namun, pengiriman '
           'informasi kepada petugas atau kontak membutuhkan jaringan '
           'atau mekanisme komunikasi alternatif yang tersedia.',
     },
     {
-      'question':
-          'Berapa lama laporan kecelakaan diverifikasi oleh petugas?',
-      'answer':
-          'Lama verifikasi bergantung pada jumlah laporan dan proses '
+      'question': 'Berapa lama laporan kecelakaan diverifikasi oleh petugas?',
+      'answer': 'Lama verifikasi bergantung pada jumlah laporan dan proses '
           'pemeriksaan petugas. Status laporan dapat dilihat melalui '
           'halaman Riwayat apabila fitur verifikasi telah terintegrasi.',
     },
     {
-      'question':
-          'Bagaimana jika saya tidak sengaja salah mengirim laporan?',
-      'answer':
-          'Periksa kembali informasi laporan sebelum mengirim. Jika '
+      'question': 'Bagaimana jika saya tidak sengaja salah mengirim laporan?',
+      'answer': 'Periksa kembali informasi laporan sebelum mengirim. Jika '
           'laporan sudah terkirim, hubungi petugas atau pengelola '
           'layanan untuk meminta koreksi.',
     },
     {
-      'question':
-          'Apakah data pribadi dan identitas saksi pelapor aman?',
-      'answer':
-          'Data pribadi perlu dilindungi dan hanya digunakan sesuai '
+      'question': 'Apakah data pribadi dan identitas saksi pelapor aman?',
+      'answer': 'Data pribadi perlu dilindungi dan hanya digunakan sesuai '
           'kebutuhan layanan. Pada prototype ini, pengamanan dan '
           'penyimpanan data masih memerlukan integrasi lebih lanjut.',
     },
@@ -256,7 +248,10 @@ class _BantuanScreenState extends State<BantuanScreen> {
                         horizontal: 14,
                       ),
                       childrenPadding: const EdgeInsets.fromLTRB(
-                        14, 0, 14, 16,
+                        14,
+                        0,
+                        14,
+                        16,
                       ),
                       iconColor: const Color(0xFFBE0028),
                       collapsedIconColor: const Color(0xFF79545B),

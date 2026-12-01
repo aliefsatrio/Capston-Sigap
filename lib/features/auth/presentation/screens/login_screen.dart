@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -78,22 +78,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             children: [
                               GestureDetector(
-                                onTap: () => setState(() => _rememberMe = !_rememberMe),
+                                onTap: () =>
+                                    setState(() => _rememberMe = !_rememberMe),
                                 child: Row(
                                   children: [
                                     Container(
                                       width: 18,
                                       height: 18,
                                       decoration: BoxDecoration(
-                                        color: _rememberMe ? AppColors.bluePrimary : Colors.white,
+                                        color: _rememberMe
+                                            ? AppColors.bluePrimary
+                                            : Colors.white,
                                         border: Border.all(
-                                          color: _rememberMe ? AppColors.bluePrimary : const Color(0xFFCBD5E1),
+                                          color: _rememberMe
+                                              ? AppColors.bluePrimary
+                                              : const Color(0xFFCBD5E1),
                                           width: 1.5,
                                         ),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: _rememberMe
-                                          ? const Icon(Icons.check, size: 12, color: Colors.white)
+                                          ? const Icon(Icons.check,
+                                              size: 12, color: Colors.white)
                                           : null,
                                     ),
                                     const SizedBox(width: 8),
@@ -153,7 +159,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           // atau separator
                           Row(
                             children: [
-                              Expanded(child: Container(height: 1, color: const Color(0xFFE2E8F0))),
+                              Expanded(
+                                  child: Container(
+                                      height: 1,
+                                      color: const Color(0xFFE2E8F0))),
                               const Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 12),
                                 child: Text(
@@ -165,10 +174,56 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              Expanded(child: Container(height: 1, color: const Color(0xFFE2E8F0))),
+                              Expanded(
+                                  child: Container(
+                                      height: 1,
+                                      color: const Color(0xFFE2E8F0))),
                             ],
                           ),
                           const SizedBox(height: 18),
+
+                          // Login dengan Google button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: OutlinedButton(
+                              onPressed: () => context.go('/home'),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(
+                                    color: Color(0xFFE2E8F0), width: 1.5),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                ),
+                                backgroundColor: Colors.white,
+                                foregroundColor: AppColors.textPrimary,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Text(
+                                    'G',
+                                    style: TextStyle(
+                                      fontFamily: 'LiberationSans',
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF4285F4),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Masuk dengan Google',
+                                    style: TextStyle(
+                                      fontFamily: 'LiberationSans',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
 
                           // Daftar akun button
                           SizedBox(
@@ -177,7 +232,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: OutlinedButton(
                               onPressed: () => context.push('/register'),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: AppColors.bluePrimary, width: 1.5),
+                                side: const BorderSide(
+                                    color: AppColors.bluePrimary, width: 1.5),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(100),
                                 ),
@@ -236,11 +292,13 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.bluePrimary, width: 1.5),
+          borderSide:
+              const BorderSide(color: AppColors.bluePrimary, width: 1.5),
         ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -248,25 +306,42 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildPasswordInput() {
     return TextFormField(
       obscureText: _obscurePassword,
-      style: const TextStyle(fontFamily: 'LiberationSans', fontSize: 14, color: AppColors.textPrimary),
+      style: const TextStyle(
+          fontFamily: 'LiberationSans',
+          fontSize: 14,
+          color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: 'Password',
-        hintStyle: const TextStyle(fontFamily: 'LiberationSans', fontSize: 14, color: AppColors.textMuted),
-        prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted, size: 20),
+        hintStyle: const TextStyle(
+            fontFamily: 'LiberationSans',
+            fontSize: 14,
+            color: AppColors.textMuted),
+        prefixIcon: const Icon(Icons.lock_outline,
+            color: AppColors.textMuted, size: 20),
         suffixIcon: GestureDetector(
           onTap: () => setState(() => _obscurePassword = !_obscurePassword),
           child: Icon(
-            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            _obscurePassword
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
             color: AppColors.textMuted,
             size: 20,
           ),
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.bluePrimary, width: 1.5)),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide:
+                const BorderSide(color: AppColors.bluePrimary, width: 1.5)),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -321,7 +396,8 @@ class _LoginScreenState extends State<LoginScreen> {
 class _SkylinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFBBC4FF).withValues(alpha: 0.7);
+    final paint = Paint()
+      ..color = const Color(0xFFBBC4FF).withValues(alpha: 0.7);
 
     final buildings = [
       Rect.fromLTWH(0, size.height * 0.4, 40, size.height * 0.6),

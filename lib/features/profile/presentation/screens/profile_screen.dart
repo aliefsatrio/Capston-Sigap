@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
-
-
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -24,7 +22,8 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => context.pop(),
                 child: const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Icon(Icons.arrow_back_ios_new, size: 20, color: Color(0xFF1E293B)),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      size: 20, color: Color(0xFF1E293B)),
                 ),
               ),
 
@@ -131,11 +130,9 @@ class ProfileScreen extends StatelessWidget {
                         context.push('/tentang-sigap');
                       },
                     ),
-                    ],  
-                    ),
-                  
+                  ],
                 ),
-              
+              ),
 
               const Spacer(),
 
@@ -148,19 +145,28 @@ class ProfileScreen extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Keluar', style: TextStyle(fontFamily: 'LiberationSans', fontWeight: FontWeight.w700)),
-                        content: const Text('Apakah Anda yakin ingin keluar?', style: TextStyle(fontFamily: 'LiberationSans')),
+                        title: const Text('Keluar',
+                            style: TextStyle(
+                                fontFamily: 'LiberationSans',
+                                fontWeight: FontWeight.w700)),
+                        content: const Text('Apakah Anda yakin ingin keluar?',
+                            style: TextStyle(fontFamily: 'LiberationSans')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.of(ctx).pop(),
-                            child: const Text('Batal', style: TextStyle(fontFamily: 'LiberationSans')),
+                            child: const Text('Batal',
+                                style: TextStyle(fontFamily: 'LiberationSans')),
                           ),
                           TextButton(
                             onPressed: () {
                               Navigator.of(ctx).pop();
                               context.go('/login');
                             },
-                            child: const Text('Keluar', style: TextStyle(fontFamily: 'LiberationSans', color: AppColors.redPrimary, fontWeight: FontWeight.w700)),
+                            child: const Text('Keluar',
+                                style: TextStyle(
+                                    fontFamily: 'LiberationSans',
+                                    color: AppColors.redPrimary,
+                                    fontWeight: FontWeight.w700)),
                           ),
                         ],
                       ),
@@ -169,7 +175,8 @@ class ProfileScreen extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFE53935),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                     elevation: 0,
                   ),
                   child: const Text(
@@ -229,7 +236,6 @@ class ProfileScreen extends StatelessWidget {
         color: const Color(0xFFF1F5F9),
       );
 
-  
   // ignore: unused_element
   Widget _buildPlaceholderSheet(String title, String desc) {
     return Padding(
@@ -238,9 +244,18 @@ class ProfileScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontFamily: 'LiberationSans', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          Text(title,
+              style: const TextStyle(
+                  fontFamily: 'LiberationSans',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary)),
           const SizedBox(height: 10),
-          Text(desc, style: const TextStyle(fontFamily: 'LiberationSans', fontSize: 14, color: AppColors.textSecondarySlate)),
+          Text(desc,
+              style: const TextStyle(
+                  fontFamily: 'LiberationSans',
+                  fontSize: 14,
+                  color: AppColors.textSecondarySlate)),
           const SizedBox(height: 16),
         ],
       ),

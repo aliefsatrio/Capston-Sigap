@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
@@ -9,8 +8,7 @@ class EmergencyContactsScreen extends StatefulWidget {
       _EmergencyContactsScreenState();
 }
 
-class _EmergencyContactsScreenState
-    extends State<EmergencyContactsScreen> {
+class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   final List<Map<String, String>> _contacts = [
     {
       'name': 'Ibu (Siti Rahmawati)',
@@ -293,9 +291,8 @@ class _EmergencyContactsScreenState
               width: double.infinity,
               height: 44,
               child: OutlinedButton.icon(
-                onPressed: _contacts.length >= 5
-                    ? null
-                    : () => _showContactForm(),
+                onPressed:
+                    _contacts.length >= 5 ? null : () => _showContactForm(),
                 icon: const Icon(
                   Icons.person_add_alt_1,
                   size: 17,
@@ -331,8 +328,7 @@ class _EmergencyContactsScreenState
             _buildAutomationCard(
               icon: Icons.message_outlined,
               title: 'SMS Siaga Otomatis',
-              description:
-                  'Kirim teks darurat serentak ke semua kontak '
+              description: 'Kirim teks darurat serentak ke semua kontak '
                   'aktif saat tombol SOS ditekan.',
               value: _smsEnabled,
               onChanged: (value) {
@@ -345,8 +341,7 @@ class _EmergencyContactsScreenState
             _buildAutomationCard(
               icon: Icons.near_me_outlined,
               title: 'Live Tracking Lokasi (1 Jam)',
-              description:
-                  'Bagikan tautan pelacakan real-time selama '
+              description: 'Bagikan tautan pelacakan real-time selama '
                   '60 menit pasca aktivasi.',
               value: _trackingEnabled,
               onChanged: (value) {
@@ -401,9 +396,8 @@ class _EmergencyContactsScreenState
         borderRadius: BorderRadius.circular(12),
         border: Border(
           left: BorderSide(
-            color: index == 0
-                ? const Color(0xFFBE0028)
-                : const Color(0xFFE5E7EB),
+            color:
+                index == 0 ? const Color(0xFFBE0028) : const Color(0xFFE5E7EB),
             width: 3,
           ),
         ),

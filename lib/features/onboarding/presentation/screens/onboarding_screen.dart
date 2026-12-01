@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -224,7 +224,8 @@ class OnboardingScreen extends StatelessWidget {
                       color: AppColors.redPrimary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.location_on, color: Colors.white, size: 20),
+                    child: const Icon(Icons.location_on,
+                        color: Colors.white, size: 20),
                   ),
                   const SizedBox(height: 2),
                   // Phone
@@ -234,10 +235,12 @@ class OnboardingScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFBBC4FF), width: 2),
+                      border:
+                          Border.all(color: const Color(0xFFBBC4FF), width: 2),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0051D5).withValues(alpha: 0.15),
+                          color:
+                              const Color(0xFF0051D5).withValues(alpha: 0.15),
                           blurRadius: 20,
                           offset: const Offset(0, 6),
                         ),
@@ -255,7 +258,8 @@ class OnboardingScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Icon(Icons.map_outlined, color: AppColors.bluePrimary, size: 28),
+                        const Icon(Icons.map_outlined,
+                            color: AppColors.bluePrimary, size: 28),
                       ],
                     ),
                   ),
