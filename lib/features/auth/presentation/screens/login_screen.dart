@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/api/google_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,7 +13,57 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
-  bool _rememberMe = true;
+    bool _rememberMe = true;
+    bool _loading = false;
+    final _idController = TextEditingController();
+    final _passController = TextEditingController();
+
+    @override
+    void dispose() {
+      _idController.dispose();
+      _passController.dispose();
+      super.dispose();
+    }
+
+    Future<void> _googleLogin() async {
+      setState(() => _loading = true);
+      try {
+        final hasContact = await GoogleAuth.signIn();
+        if (!mounted) return;
+        context.go(hasContact ? '/home' : '/emergency-contact-setup');
+      } on ApiException catch (e) {
+        if (mounted) _showMessage(e.message);
+      } catch (e) {
+        // ignore: avoid_print
+        print('Google sign-in error: $e');
+        if (mounted) _showMessage('Login Google gagal: $e');
+      } finally {
+        if (mounted) setState(() => _loading = false);
+      }
+    }
+
+    void _showMessage(String text) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
+
+    Future<void> _submit() async {
+      final id = _idController.text.trim();
+      final pass = _passController.text;
+      if (id.isEmpty || pass.isEmpty) {
+        _showMessage('Nomor HP/email dan password wajib diisi.');
+        return;
+      }
+      setState(() => _loading = true);
+      try {
+        await ApiClient.login(id, pass);
+        if (!mounted) return;
+        context.go('/home');
+      } on ApiException catch (e) {
+        if (mounted) _showMessage(e.message);
+      } finally {
+        if (mounted) setState(() => _loading = false);
+      }
+    }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           _buildInput(
                             hint: 'Nomor HP atau Email',
                             icon: Icons.phone_outlined,
+                            controller: _idController,
                           ),
                           const SizedBox(height: 14),
 
@@ -135,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: double.infinity,
                             height: 52,
                             child: ElevatedButton(
-                              onPressed: () => context.go('/home'),
+                              onPressed: _loading ? null : _submit,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.bluePrimary,
                                 foregroundColor: Colors.white,
@@ -187,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: double.infinity,
                             height: 52,
                             child: OutlinedButton(
-                              onPressed: () => context.go('/home'),
+                              onPressed: _loading ? null : _googleLogin,
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(
                                     color: Color(0xFFE2E8F0), width: 1.5),
@@ -267,8 +320,13 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildInput({required String hint, required IconData icon}) {
+    Widget _buildInput({
+    required String hint,
+    required IconData icon,
+    required TextEditingController controller,
+  }) {
     return TextFormField(
+      controller: controller,
       style: const TextStyle(
         fontFamily: 'LiberationSans',
         fontSize: 14,
@@ -305,6 +363,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildPasswordInput() {
     return TextFormField(
+      controller: _passController,
       obscureText: _obscurePassword,
       style: const TextStyle(
           fontFamily: 'LiberationSans',

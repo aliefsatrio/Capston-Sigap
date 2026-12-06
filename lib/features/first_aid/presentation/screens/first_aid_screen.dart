@@ -2,14 +2,125 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/services/dialer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
-class FirstAidScreen extends StatelessWidget {
+// Satu gelembung percakapan: pesan pengguna, jawaban panduan, atau pesan teks dari asisten.
+class _ChatItem {
+  final bool fromUser;
+  final String text;
+  final String time;
+  final Map<String, dynamic>? guidance;
+  final String? note;
+
+  _ChatItem._(this.fromUser, this.text, this.time, this.guidance, this.note);
+
+  factory _ChatItem.user(String text) =>
+      _ChatItem._(true, text, _now(), null, null);
+
+  factory _ChatItem.bot(String text) =>
+      _ChatItem._(false, text, _now(), null, null);
+
+  factory _ChatItem.guidance(Map<String, dynamic> guidance, String? note) =>
+      _ChatItem._(false, '', _now(), guidance, note);
+
+  static String _now() {
+    final t = DateTime.now();
+    final h = t.hour.toString().padLeft(2, '0');
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m WIB';
+  }
+}
+
+class FirstAidScreen extends StatefulWidget {
   const FirstAidScreen({super.key});
 
   @override
+  State<FirstAidScreen> createState() => _FirstAidScreenState();
+}
+
+class _FirstAidScreenState extends State<FirstAidScreen> {
+  static const List<String> _topics = [
+    'Pendarahan Hebat',
+    'Resusitasi Jantung (CPR)',
+    'Patah Tulang',
+    'Korban Tidak Sadar',
+    'Keracunan / Sengatan',
+  ];
+
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final List<_ChatItem> _items = [];
+  late final String _openedAt = _ChatItem.bot('').time;
+  bool _sending = false;
+  String? _activeTopic;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _snack(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _scrollDown() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _send(String raw, {String? topic}) async {
+    final text = raw.trim();
+    if (_sending) return;
+    if (text.length < 3) {
+      _snack('Tuliskan kondisi korban (minimal 3 huruf).');
+      return;
+    }
+    setState(() {
+      _items.add(_ChatItem.user(text));
+      _activeTopic = topic;
+      _sending = true;
+      _input.clear();
+    });
+    _scrollDown();
+    try {
+      final res = await ApiClient.firstAidChat(text);
+      if (!mounted) return;
+      setState(() {
+        _items.add(_ChatItem.guidance(
+          Map<String, dynamic>.from(res['guidance'] as Map),
+          res['note'] as String?,
+        ));
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _items.add(_ChatItem.bot(e.message)));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+    _scrollDown();
+  }
+
+  Future<void> _call112() async {
+    final ok = await dial('112');
+    if (!ok && mounted) _snack('Tidak dapat membuka aplikasi telepon. Hubungi 112 / 119.');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final name = (Session.user?['full_name'] as String?) ?? 'S';
+    final initial = name.isEmpty ? 'S' : name.substring(0, 1).toUpperCase();
+
     return Scaffold(
       backgroundColor: AppColors.bgLavender,
       body: SafeArea(
@@ -39,7 +150,6 @@ class FirstAidScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Stack(children: [
-                    //bentuk kartu
                     Container(
                       width: 36,
                       height: 36,
@@ -62,11 +172,11 @@ class FirstAidScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   GestureDetector(
                     onTap: () => context.push('/profile'),
-                    child: const CircleAvatar(
+                    child: CircleAvatar(
                       radius: 18,
-                      backgroundColor: Color(0xFFFFDDBB),
-                      child: Text('S',
-                          style: TextStyle(
+                      backgroundColor: const Color(0xFFFFDDBB),
+                      child: Text(initial,
+                          style: const TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF7C4A00))),
@@ -78,11 +188,12 @@ class FirstAidScreen extends StatelessWidget {
 
             Expanded(
               child: SingleChildScrollView(
+                controller: _scroll,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // AI Assistant Card
+                    // Kartu asisten
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -108,7 +219,7 @@ class FirstAidScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Text('SIGAP AI Assistant',
+                                    const Text('Asisten P3K SIGAP',
                                         style: TextStyle(
                                             fontFamily: 'PlusJakartaSans',
                                             fontSize: 14,
@@ -133,7 +244,7 @@ class FirstAidScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 const Text(
-                                    'Siap Siaga 24 Jam • Respon Medis Cepat',
+                                    'Panduan pertolongan pertama • Hubungi 112/119 untuk keadaan darurat',
                                     style: TextStyle(
                                         fontFamily: 'PlusJakartaSans',
                                         fontSize: 11,
@@ -145,11 +256,9 @@ class FirstAidScreen extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 24),
 
-                    const SizedBox(height: 14),
-
-                    // Topics
+                    // Topik
                     const Row(
                       children: [
                         Expanded(
@@ -176,37 +285,35 @@ class FirstAidScreen extends StatelessWidget {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
-                          _buildTopic('Pendarahan Hebat', true),
-                          _buildTopic('Resusitasi Jantung (CPR)', false),
-                          _buildTopic('Patah Tulang', false),
-                          _buildTopic('Korban Tidak Sadar', false),
-                          _buildTopic('Keracunan / Sengatan', false),
+                          for (final t in _topics)
+                            _buildTopic(t, _activeTopic == t),
                         ],
                       ),
                     ),
 
                     const SizedBox(height: 14),
 
-                    // Chat area
-                    // Initial bot message
+                    // Percakapan
                     _buildBotMessage(
-                      'Halo! Saya asisten P3K SIGAP. Tenang, bantuan medis dapat dipandu sekarang. Jelaskan kondisi korban, ketik keluhan, atau tekan tombol suara untuk pesan suara darurat.',
-                      '09:40 WIB • Terbaca',
+                      'Halo! Saya asisten P3K SIGAP. Jelaskan kondisi korban atau pilih topik di atas. Dalam keadaan darurat, hubungi 112/119 lebih dulu.',
+                      _openedAt,
                     ),
-
-                    const SizedBox(height: 10),
-
-                    // Voice message bubble
-                    _buildVoiceMessage(),
+                    for (final item in _items) ...[
+                      const SizedBox(height: 10),
+                      if (item.fromUser)
+                        _buildUserMessage(item.text, item.time)
+                      else if (item.guidance != null)
+                        _buildGuidanceCard(item)
+                      else
+                        _buildBotMessage(item.text, item.time),
+                    ],
+                    if (_sending) ...[
+                      const SizedBox(height: 10),
+                      _buildBotMessage('Menyiapkan panduan...', ''),
+                    ],
 
                     const SizedBox(height: 14),
 
-                    // Guidance card
-                    _buildGuidanceCard(),
-
-                    const SizedBox(height: 14),
-
-                    // Composer
                     _buildComposer(),
 
                     const SizedBox(height: 90),
@@ -237,29 +344,33 @@ class FirstAidScreen extends StatelessWidget {
   Widget _buildTopic(String label, bool isActive) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isActive ? AppColors.redPrimary : Colors.white,
-          borderRadius: BorderRadius.circular(100),
-          border: Border.all(
-              color: isActive ? AppColors.redPrimary : const Color(0xFFE2E8F0)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isActive) ...[
-              const Icon(Icons.check, size: 12, color: Colors.white),
-              const SizedBox(width: 4),
+      child: GestureDetector(
+        onTap: () => _send(label, topic: label),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: isActive ? AppColors.redPrimary : Colors.white,
+            borderRadius: BorderRadius.circular(100),
+            border: Border.all(
+                color:
+                    isActive ? AppColors.redPrimary : const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isActive) ...[
+                const Icon(Icons.check, size: 12, color: Colors.white),
+                const SizedBox(width: 4),
+              ],
+              Text(label,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isActive ? Colors.white : AppColors.textSecondarySlate,
+                  )),
             ],
-            Text(label,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isActive ? Colors.white : AppColors.textSecondarySlate,
-                )),
-          ],
+          ),
         ),
       ),
     );
@@ -302,12 +413,14 @@ class FirstAidScreen extends StatelessWidget {
                           color: AppColors.textPrimary,
                           height: 1.5)),
                 ),
-                const SizedBox(height: 4),
-                Text(time,
-                    style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 10,
-                        color: AppColors.textMuted)),
+                if (time.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(time,
+                      style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 10,
+                          color: AppColors.textMuted)),
+                ],
               ],
             ),
           ),
@@ -316,14 +429,14 @@ class FirstAidScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildVoiceMessage() {
+  Widget _buildUserMessage(String text, String time) {
     return Align(
       alignment: Alignment.centerRight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
-            width: 280,
+            constraints: const BoxConstraints(maxWidth: 280),
             padding: const EdgeInsets.all(14),
             decoration: const BoxDecoration(
               color: AppColors.bluePrimary,
@@ -333,110 +446,16 @@ class FirstAidScreen extends StatelessWidget {
                 bottomRight: Radius.circular(14),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle),
-                      child: const Icon(Icons.play_arrow,
-                          color: Colors.white, size: 18),
-                    ),
-                    const SizedBox(width: 8),
-                    // Waveform
-                    Expanded(
-                      child: Row(
-                        children: List.generate(20, (i) {
-                          final h = [
-                            4.0,
-                            8.0,
-                            12.0,
-                            16.0,
-                            20.0,
-                            14.0,
-                            10.0,
-                            18.0,
-                            6.0,
-                            22.0,
-                            16.0,
-                            12.0,
-                            20.0,
-                            8.0,
-                            14.0,
-                            18.0,
-                            10.0,
-                            16.0,
-                            6.0,
-                            12.0
-                          ][i];
-                          return Expanded(
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              height: h,
-                              decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  borderRadius: BorderRadius.circular(2)),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text('0:14',
-                        style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
-                            fontSize: 11,
-                            color: Colors.white70)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6)),
-                  child: const Text('TRANSKRIP SUARA OTOMATIS',
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white70)),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  '"Tolong! Korban kecelakaan motor tergeletak di tepi jalan, tidak sadar dan ada pendarahan cukup deras di lengan kanan."',
-                  style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 12,
-                      color: Colors.white,
-                      height: 1.5),
-                ),
-                const SizedBox(height: 8),
-                const Row(
-                  children: [
-                    Icon(Icons.location_on, size: 12, color: Colors.white70),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: Text('Jl. Pancasila No. 12 (Akurasi GPS 3m)',
-                          style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 10,
-                              color: Colors.white70)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: Text(text,
+                style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13,
+                    color: Colors.white,
+                    height: 1.5)),
           ),
           const SizedBox(height: 4),
-          const Text('09:41 WIB • Terkirim',
-              style: TextStyle(
+          Text('$time • Terkirim',
+              style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 10,
                   color: AppColors.textMuted)),
@@ -445,7 +464,11 @@ class FirstAidScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildGuidanceCard() {
+  Widget _buildGuidanceCard(_ChatItem item) {
+    final g = item.guidance!;
+    final priority = g['priority'] as int;
+    final steps = List<Map<String, dynamic>>.from(g['steps'] as List);
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -463,14 +486,21 @@ class FirstAidScreen extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                      color: AppColors.redSurface1,
+                      color: priority == 1
+                          ? AppColors.redSurface1
+                          : AppColors.blueSurface1,
                       borderRadius: BorderRadius.circular(6)),
-                  child: const Text('Tindakan Darurat Prioritas 1',
+                  child: Text(
+                      priority == 1
+                          ? 'Tindakan Darurat Prioritas 1'
+                          : 'Panduan Umum',
                       style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.redPrimary)),
+                          color: priority == 1
+                              ? AppColors.redPrimary
+                              : AppColors.bluePrimary)),
                 ),
                 const SizedBox(width: 8),
                 Container(
@@ -479,7 +509,7 @@ class FirstAidScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: AppColors.blueSurface1,
                       borderRadius: BorderRadius.circular(6)),
-                  child: const Text('Langkah Medis Lapangan',
+                  child: const Text('Pertolongan Pertama',
                       style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 10,
@@ -489,11 +519,11 @@ class FirstAidScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Text(
-              'Panduan Tanggap: Korban Tak Sadar & Pendarahan Lengan',
-              style: TextStyle(
+              g['topic'] as String,
+              style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -501,27 +531,24 @@ class FirstAidScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          _buildStep(1, 'Amankan & Jangan Gerakkan Leher',
-              'Pastikan posisi aman dari arus lalu lintas. Jangan memindahkan leher atau punggung jika dicurigai cedera benturan tulang belakang.'),
-          _buildStep(2, 'Tekan Kuat Titik Pendarahan',
-              'Gunakan kain bersih, perban, atau pakaian tebal. Tekan terus-menerus tepat di atas luka. Jangan lepas tekanan sampai petugas medis tiba.'),
-          _buildStep(3, 'Cek Jalan Napas & Denyut Nadi',
-              'Dekatkan pipi ke hidung korban selama 10 detik. Jika napas terhenti, mulailah kompresi dada (CPR 100-120x per menit).'),
+          for (final s in steps)
+            _buildStep(
+                s['step'] as int, s['title'] as String, s['description'] as String),
           Padding(
             padding: const EdgeInsets.all(14),
             child: SizedBox(
               width: double.infinity,
               height: 44,
               child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.volume_up_outlined, size: 16),
-                label: const Text('Dengarkan Instruksi Suara (Voice Assistant)',
+                onPressed: _call112,
+                icon: const Icon(Icons.phone, size: 16),
+                label: const Text('Hubungi 112',
                     style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.bluePrimary,
+                  backgroundColor: AppColors.redPrimary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(100)),
@@ -530,17 +557,25 @@ class FirstAidScreen extends StatelessWidget {
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.access_time, size: 12, color: AppColors.textMuted),
-                SizedBox(width: 4),
-                Text('Baru saja • Berdasarkan protokol medis darurat & Kemkes',
-                    style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 10,
-                        color: AppColors.textMuted)),
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(Icons.info_outline,
+                      size: 12, color: AppColors.textMuted),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                      '${item.time} • ${item.note ?? 'Panduan umum, bukan pengganti tenaga medis.'}',
+                      style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 10,
+                          color: AppColors.textMuted)),
+                ),
               ],
             ),
           ),
@@ -608,36 +643,74 @@ class FirstAidScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    SizedBox(width: 16),
-                    Icon(Icons.image_outlined,
+                    const SizedBox(width: 16),
+                    const Icon(Icons.edit_outlined,
                         size: 18, color: AppColors.textMuted),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text('Ketik gejala atau situasi...',
-                          style: TextStyle(
+                      child: TextField(
+                        controller: _input,
+                        enabled: !_sending,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (v) => _send(v),
+                        style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 13,
+                            color: AppColors.textPrimary),
+                        decoration: const InputDecoration(
+                          hintText: 'Ketik gejala atau situasi...',
+                          hintStyle: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
-                              color: AppColors.textMuted)),
+                              color: AppColors.textMuted),
+                          filled: false,
+                          isDense: true,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 12),
                   ],
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                  color: AppColors.redPrimary, shape: BoxShape.circle),
-              child: const Icon(Icons.mic, color: Colors.white, size: 22),
+            GestureDetector(
+              onTap: () => _snack(
+                  'Rekam suara belum tersedia. Silakan ketik kondisi korban.'),
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE2E8F0))),
+                child: const Icon(Icons.mic,
+                    color: AppColors.textSecondarySlate, size: 22),
+              ),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: _sending ? null : () => _send(_input.text),
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                    color: AppColors.redPrimary, shape: BoxShape.circle),
+                child: const Icon(Icons.send, color: Colors.white, size: 20),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 8),
         const Text(
-          'Tahan ikon Mikrofon untuk rekam suara darurat langsung ke petugas.',
+          'Panduan ini bersifat umum. Dalam keadaan darurat, hubungi 112/119.',
           textAlign: TextAlign.center,
           style: TextStyle(
               fontFamily: 'PlusJakartaSans',

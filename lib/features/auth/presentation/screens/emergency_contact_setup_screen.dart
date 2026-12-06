@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
 
 class EmergencyContactSetupScreen extends StatefulWidget {
   const EmergencyContactSetupScreen({super.key});
@@ -15,7 +16,29 @@ class _EmergencyContactSetupScreenState
   final _formKey = GlobalKey<FormState>();
   final _namaController = TextEditingController();
   final _nomorController = TextEditingController();
-  String _selectedRelation = '';
+    String _selectedRelation = '';
+  bool _saving = false;
+
+  Future<void> _saveContact() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await ApiClient.addEmergencyContact(
+        name: _namaController.text.trim(),
+        phone: _nomorController.text.trim(),
+        relation: _selectedRelation,
+      );
+      if (!mounted) return;
+      context.push('/gps-activation');
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -217,7 +240,7 @@ class _EmergencyContactSetupScreenState
                                 );
                                 return;
                               }
-                              context.push('/gps-activation');
+                              _saveContact();
                             }
                           },
                           style: ElevatedButton.styleFrom(

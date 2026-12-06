@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -15,18 +16,59 @@ class _OtpScreenState extends State<OtpScreen> {
       List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
-  int _secondsRemaining = 44;
+  int _secondsRemaining = 60;
   Timer? _timer;
   // false = Email (default), true = WhatsApp
-  bool _isWhatsApp = false;
+    bool _isWhatsApp = false;
+  bool _loading = false;
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // Selama belum ada gateway SMS/WhatsApp, server (mode uji) mengirim kodenya di respons.
+  void _showDevOtp() {
+    final code = Session.devOtp;
+    if (code != null) _showMessage('Mode uji: kode OTP = $code');
+  }
+
+  Future<void> _verify() async {
+    final code = _controllers.map((c) => c.text).join();
+    if (code.length != 6) {
+      _showMessage('Masukkan 6 digit kode OTP.');
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await ApiClient.verifyOtp(code);
+      if (!mounted) return;
+      context.push('/emergency-contact-setup');
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _resend() async {
+    try {
+      await ApiClient.resendOtp(_isWhatsApp ? 'whatsapp' : 'email');
+      if (!mounted) return;
+      _timer?.cancel();
+      setState(() => _secondsRemaining = 60);
+      _startTimer();
+      _showMessage('Kode OTP baru telah dikirim.');
+      _showDevOtp();
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _controllers[0].text = '4';
-    _controllers[1].text = '8';
-    _controllers[2].text = '2';
     _startTimer();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showDevOtp());
   }
 
   void _startTimer() {
@@ -228,6 +270,14 @@ class _OtpScreenState extends State<OtpScreen> {
 
                 const SizedBox(height: 14),
 
+                if (_secondsRemaining == 0)
+                  Center(
+                    child: TextButton(
+                      onPressed: _resend,
+                      child: const Text('Kirim ulang kode'),
+                    ),
+                  ),
+
                 // Email / WhatsApp toggle
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -305,7 +355,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () => context.push('/emergency-contact-setup'),
+                    onPressed: _loading ? null : _verify,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.redPrimary,
                       foregroundColor: Colors.white,

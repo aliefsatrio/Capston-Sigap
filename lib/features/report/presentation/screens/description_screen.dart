@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
 class DescriptionScreen extends StatefulWidget {
@@ -29,13 +30,53 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
   String _address = 'Sedang mencari alamat...';
   bool _isLoadingAddress = true;
 
-  final _controller = TextEditingController(
-    text:
-        'Kecelakaan di depan minimarket, ada motor jatuh dan mobil berhenti di dekat lokasi.',
-  );
+final _controller = TextEditingController();
 
   String _selectedCategory = 'Kecelakaan';
   bool _isAnonymous = false;
+  bool _submitting = false;
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _submit() async {
+    final photo = widget.photoBytes;
+    final lat = widget.latitude;
+    final lng = widget.longitude;
+    final text = _controller.text.trim();
+    if (photo == null || lat == null || lng == null) {
+      _showMessage('Foto dan lokasi GPS wajib ada. Silakan ambil foto ulang.');
+      return;
+    }
+    if (text.isEmpty) {
+      _showMessage('Deskripsi kejadian wajib diisi.');
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final knownAddress = !_isLoadingAddress &&
+          !_address.startsWith('Koordinat') &&
+          !_address.startsWith('Alamat tidak') &&
+          !_address.startsWith('Nama alamat');
+      await ApiClient.createReport(
+        photoBytes: photo,
+        category: _selectedCategory,
+        description: text,
+        latitude: lat,
+        longitude: lng,
+        address: knownAddress ? _address : null,
+        accuracy: widget.accuracy,
+        anonymous: _isAnonymous,
+      );
+      if (!mounted) return;
+      context.push('/report-success');
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
 
   final List<String> _categories = [
     'Kecelakaan',
@@ -587,7 +628,7 @@ class _DescriptionScreenState extends State<DescriptionScreen> {
                       width: double.infinity,
                       height: 52,
                       child: ElevatedButton.icon(
-                        onPressed: () => context.push('/report-success'),
+                        onPressed: _submitting ? null : _submit,
                         icon: const Icon(Icons.upload, size: 18),
                         label: const Text(
                           'Upload Laporan',
