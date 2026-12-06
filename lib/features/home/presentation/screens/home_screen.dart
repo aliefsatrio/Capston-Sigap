@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/services/dialer.dart';
+import '../../../../core/services/gps.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
@@ -12,6 +15,54 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final int _navIndex = 0;
+
+  // Layanan terdekat per kategori (dari backend) untuk tombol telepon cepat.
+  Map<String, dynamic> _nearest = {};
+  bool _nearestLoaded = false;
+
+  // Nomor nasional cadangan jika belum ada layanan terdekat.
+  static const Map<String, String> _nationalByCategory = {
+    'police': '110',
+    'fire': '113',
+    'hospital': '118',
+    'ambulance': '119',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNearest();
+  }
+
+    Future<void> _loadNearest() async {
+    final gps = await getGps();
+    try {
+      final res = await ApiClient.nearestServices(
+        lat: gps.position?.latitude,
+        lng: gps.position?.longitude,
+      );
+      if (!mounted) return;
+      setState(() {
+        _nearest = Map<String, dynamic>.from(res['data'] as Map);
+        _nearestLoaded = true;
+      });
+    } on ApiException {
+      if (mounted) setState(() => _nearestLoaded = true);
+    }
+  }
+
+  // Membuka aplikasi telepon dengan nomor layanan terdekat (atau nomor nasional).
+  Future<void> _callNearest(String category) async {
+    final svc = _nearest[category] as Map<String, dynamic>?;
+    final own = (svc?['phone_number'] as String?) ?? '';
+    final number = own.isNotEmpty ? own : _nationalByCategory[category]!;
+    final ok = await dial(number);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Tidak dapat membuka aplikasi telepon. Nomor: $number')),
+      );
+    }
+  }
 
   void _onNavTap(int i) {
     switch (i) {
@@ -244,12 +295,14 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildServiceIcon(Icons.local_police, 'Polisi', '1.2 km',
+              _buildServiceIcon(Icons.local_police, 'Polisi', 'police',
                   const Color(0xFF0051D5), const Color(0xFFEAEDFF)),
-              _buildServiceIcon(Icons.local_fire_department, 'Damkar', '1.5 km',
+              _buildServiceIcon(Icons.local_fire_department, 'Damkar', 'fire',
                   const Color(0xFFE53935), const Color(0xFFFFEBEA)),
-              _buildServiceIcon(Icons.local_hospital, 'Rumah\nSakit', '1.8 km',
+              _buildServiceIcon(Icons.local_hospital, 'Rumah\nSakit', 'hospital',
                   const Color(0xFF059669), const Color(0xFFD1FAE5)),
+              _buildServiceIcon(Icons.medical_services, 'Ambulans', 'ambulance',
+                  const Color(0xFFD97706), const Color(0xFFFEF3C7)),
             ],
           ),
         ],
@@ -258,30 +311,43 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildServiceIcon(
-      IconData icon, String name, String dist, Color color, Color bg) {
-    return Column(
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration:
-              BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-          child: Icon(icon, color: color, size: 28),
-        ),
-        const SizedBox(height: 6),
-        Text(name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary)),
-        Text(dist,
-            style: const TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 10,
-                color: AppColors.textMuted)),
-      ],
+      IconData icon, String name, String category, Color color, Color bg) {
+    final svc = _nearest[category] as Map<String, dynamic>?;
+    final String dist;
+    if (!_nearestLoaded) {
+      dist = '...';
+    } else if (svc == null) {
+      dist = 'Nomor ${_nationalByCategory[category]}';
+    } else {
+      dist =
+          '${(svc['distance_km'] as num).toStringAsFixed(1).replaceAll('.', ',')} km';
+    }
+    return GestureDetector(
+      onTap: () => _callNearest(category),
+      child: Column(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+                color: bg, borderRadius: BorderRadius.circular(16)),
+            child: Icon(icon, color: color, size: 28),
+          ),
+          const SizedBox(height: 6),
+          Text(name,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary)),
+          Text(dist,
+              style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 10,
+                  color: AppColors.textMuted)),
+        ],
+      ),
     );
   }
 

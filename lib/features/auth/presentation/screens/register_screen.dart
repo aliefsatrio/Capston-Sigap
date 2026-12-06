@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/api/google_auth.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -12,6 +14,70 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _loading = false;
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _passController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _googleLogin() async {
+    setState(() => _loading = true);
+    try {
+      final hasContact = await GoogleAuth.signIn();
+      if (!mounted) return;
+      context.go(hasContact ? '/home' : '/emergency-contact-setup');
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      // ignore: avoid_print
+      print('Google sign-in error: $e');
+      if (mounted) _showMessage('Login Google gagal: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _submit() async {
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final pass = _passController.text;
+    if (name.isEmpty || phone.isEmpty) {
+      _showMessage('Nama lengkap dan nomor HP wajib diisi.');
+      return;
+    }
+    if (pass.length < 8) {
+      _showMessage('Password minimal 8 karakter.');
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await ApiClient.register(
+        fullName: name,
+        phone: phone,
+        email: _emailController.text.trim(),
+        password: pass,
+      );
+      if (!mounted) return;
+      context.push('/otp');
+    } on ApiException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _buildInput(
                         hint: 'Nama lengkap',
                         icon: Icons.person_outline,
+                        controller: _nameController,
                       ),
                       const SizedBox(height: 14),
 
@@ -84,6 +151,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         hint: 'Nomor HP',
                         icon: Icons.phone_outlined,
                         keyboardType: TextInputType.phone,
+                        controller: _phoneController,
                       ),
                       const SizedBox(height: 14),
 
@@ -92,6 +160,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         hint: 'Email',
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
+                        controller: _emailController,
                       ),
                       const SizedBox(height: 14),
 
@@ -104,9 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: double.infinity,
                         height: 52,
                         child: ElevatedButton(
-                          onPressed: () {
-                            context.push('/otp');
-                          },
+                          onPressed: _loading ? null : _submit,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.bluePrimary,
                             foregroundColor: Colors.white,
@@ -158,9 +225,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: double.infinity,
                         height: 52,
                         child: OutlinedButton(
-                          onPressed: () {
-                            context.push('/emergency-contact-setup');
-                          },
+                          onPressed: _loading ? null : _googleLogin,
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(
                                 color: Color(0xFFE2E8F0), width: 1.5),
@@ -250,9 +315,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _buildInput({
     required String hint,
     required IconData icon,
+    required TextEditingController controller,
     TextInputType? keyboardType,
   }) {
     return TextFormField(
+      controller: controller,
       keyboardType: keyboardType,
       style: const TextStyle(
         fontFamily: 'PlusJakartaSans',
@@ -290,6 +357,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _buildPasswordInput() {
     return TextFormField(
+      controller: _passController,
       obscureText: _obscurePassword,
       style: const TextStyle(
         fontFamily: 'PlusJakartaSans',

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:geolocator/geolocator.dart';
+import '../../../../core/api/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
@@ -32,156 +34,116 @@ class _CommunityScreenState extends State<CommunityScreen>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
 
-    _posts = [
-      _FeedPost(
-        id: '1',
-        author: 'Warga Tegal',
-        avatarText: 'W',
-        avatarBg: const Color(0xFFEAEDFF),
-        avatarTextColor: AppColors.bluePrimary,
-        timeLocation: '2 jam yang lalu • 1,2 km',
-        category: 'Kecelakaan',
-        categoryColor: AppColors.redPrimary,
-        categoryBg: const Color(0xFFFFEBEA),
-        title: 'Kecelakaan di Jl. Pancasila',
-        description:
-            'Terjadi kecelakaan motor dan mobil di Jl. Pancasila arah kota. Mohon hindari jalur ini sementara waktu.',
-        hasImage: true,
-        upvotes: 120,
-        downvotes: 15,
-        reports: 2,
-        comments: [
-          _CommentItem(
-            author: 'Ahmad Fauzi',
-            avatarText: 'A',
-            avatarBg: const Color(0xFFFEF3C7),
-            time: '1 jam yang lalu',
-            text: 'Polisi dan ambulans RSUD sudah tiba di lokasi belum ya?',
-          ),
-          _CommentItem(
-            author: 'Budi Santoso',
-            avatarText: 'B',
-            avatarBg: const Color(0xFFD1FAE5),
-            time: '45 menit yang lalu',
-            text: 'Sudah ada petugas kepolisian mengamankan arus lalu lintas.',
-          ),
-        ],
-      ),
-      _FeedPost(
-        id: '2',
-        author: 'Rizky_07',
-        avatarText: 'R',
-        avatarBg: const Color(0xFFD1FAE5),
-        avatarTextColor: const Color(0xFF059669),
-        timeLocation: '4 jam yang lalu • 2,5 km',
-        category: 'Bencana Alam',
-        categoryColor: const Color(0xFFD97706),
-        categoryBg: const Color(0xFFFEF3C7),
-        title: 'Banjir di Perumahan Taman Indah',
-        description:
-            'Air sudah mulai naik sekitar 30 cm. Hati-hati yang melintas bagi kendaraan roda dua.',
-        hasImage: false,
-        upvotes: 45,
-        downvotes: 2,
-        reports: 0,
-        comments: [
-          _CommentItem(
-            author: 'Siti Rahma',
-            avatarText: 'S',
-            avatarBg: const Color(0xFFFFEBEA),
-            time: '2 jam yang lalu',
-            text: 'Tim Damkar sedang bersiap bantu perahu karet untuk evakuasi warga lansia.',
-          ),
-        ],
-      ),
-      _FeedPost(
-        id: '3',
-        author: 'Damkar Peduli',
-        avatarText: 'D',
-        avatarBg: const Color(0xFFFFEBEA),
-        avatarTextColor: AppColors.redPrimary,
-        timeLocation: '5 jam yang lalu • 3,1 km',
-        category: 'Kebakaran',
-        categoryColor: AppColors.redPrimary,
-        categoryBg: const Color(0xFFFFEBEA),
-        title: 'Kebakaran Ruko di Jl. Gajah Mada',
-        description:
-            'Muncul kobaran api dan asap tebal dari ruko elektronik. 3 unit mobil Damkar sedang melakukan pemadaman.',
-        hasImage: true,
-        upvotes: 88,
-        downvotes: 1,
-        reports: 0,
-        comments: [
-          _CommentItem(
-            author: 'Hendra_W',
-            avatarText: 'H',
-            avatarBg: const Color(0xFFEAEDFF),
-            time: '3 jam yang lalu',
-            text: 'Semoga api lekas padam dan tidak merambat ke bangunan lain.',
-          ),
-        ],
-      ),
-      _FeedPost(
-        id: '4',
-        author: 'Klinik Sehat',
-        avatarText: 'K',
-        avatarBg: const Color(0xFFDCFCE7),
-        avatarTextColor: const Color(0xFF16A34A),
-        timeLocation: '6 jam yang lalu • 0,8 km',
-        category: 'Medis Darurat',
-        categoryColor: const Color(0xFF16A34A),
-        categoryBg: const Color(0xFFDCFCE7),
-        title: 'Bantuan Ambulans Lansia Sakit Menurun',
-        description:
-            'Warga membutuhkan rujukan darurat ke IGD Rumah Sakit terdekat di Jl. Ki Gede Sebayu.',
-        hasImage: false,
-        upvotes: 34,
-        downvotes: 0,
-        reports: 0,
-        comments: [
-          _CommentItem(
-            author: 'dr. Satrio',
-            avatarText: 'D',
-            avatarBg: const Color(0xFFFEF3C7),
-            time: '5 jam yang lalu',
-            text: 'Ambulans Rumah Sakit Kardinah sudah meluncur ke titik penjemputan.',
-          ),
-        ],
-      ),
-      _FeedPost(
-        id: '5',
-        author: 'Patroli Warga',
-        avatarText: 'P',
-        avatarBg: const Color(0xFFEAEDFF),
-        avatarTextColor: AppColors.bluePrimary,
-        timeLocation: '8 jam yang lalu • 4,0 km',
-        category: 'Kriminalitas',
-        categoryColor: const Color(0xFF2563EB),
-        categoryBg: const Color(0xFFDBEAFE),
-        title: 'Percobaan Pencurian Motor Digagalkan',
-        description:
-            'Warga bersama Babinkamtibmas berhasil mengamankan pelaku curanmor di parkiran minimarket.',
-        hasImage: false,
-        upvotes: 95,
-        downvotes: 3,
-        reports: 0,
-        comments: [
-          _CommentItem(
-            author: 'Yusuf_Tgl',
-            avatarText: 'Y',
-            avatarBg: const Color(0xFFD1FAE5),
-            time: '7 jam yang lalu',
-            text: 'Mantap respon cepat dari warga dan polisi setempat.',
-          ),
-        ],
-      ),
-    ];
+    _posts = [];
+    _loadFeed();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+    bool _loadingFeed = true;
+
+  void _toast(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _loadFeed() async {
+    double? lat;
+    double? lng;
+    try {
+      final pos = await Geolocator.getLastKnownPosition();
+      lat = pos?.latitude;
+      lng = pos?.longitude;
+    } catch (_) {}
+    try {
+      final data = await ApiClient.feed(lat: lat, lng: lng);
+      if (!mounted) return;
+      setState(() {
+        _posts = data.map(_FeedPost.fromJson).toList();
+        _loadingFeed = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingFeed = false);
+      _toast(e.message);
+    }
+  }
+
+  void _applyCounts(_FeedPost post, Map<String, dynamic> d) {
+    post.upvotes = d['upvotes'] as int;
+    post.downvotes = d['downvotes'] as int;
+    post.reports = d['reports'] as int;
+    post.commentsCount = d['comments_count'] as int;
+    post.isUpvoted = d['my_vote'] == 'up';
+    post.isDownvoted = d['my_vote'] == 'down';
+    post.isReported = d['is_reported'] as bool;
+    post.suspectedHoax = d['is_suspected_hoax'] as bool;
+  }
+
+  Future<void> _sendVote(int index, String value) async {
+    final post = _posts[index];
+    final current = post.isUpvoted ? 'up' : (post.isDownvoted ? 'down' : 'none');
+    final next = current == value ? 'none' : value; // ketuk lagi = batal
+    try {
+      final d = await ApiClient.vote(post.id, next);
+      if (!mounted) return;
+      setState(() => _applyCounts(post, d));
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    }
+  }
+
+  Future<void> _sendReport(int index, String reason) async {
+    final post = _posts[index];
+    try {
+      final d = await ApiClient.reportPost(post.id, reason);
+      if (!mounted) return;
+      setState(() => _applyCounts(post, d));
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    }
+  }
+
+  Future<void> _fetchComments(_FeedPost post) async {
+    try {
+      final list = await ApiClient.comments(post.id);
+      post.comments = list
+          .map((c) => _CommentItem(
+                author: c['author_name'] as String,
+                avatarText: (c['author_name'] as String).substring(0, 1).toUpperCase(),
+                avatarBg: const Color(0xFFEAEDFF),
+                time: c['time_ago'] as String,
+                text: c['text'] as String,
+              ))
+          .toList();
+      post.commentsCount = post.comments.length;
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    }
+  }
+
+  Future<void> _sendComment(_FeedPost post, String text,
+      TextEditingController input, void Function(void Function()) refreshSheet) async {
+    try {
+      final c = await ApiClient.addComment(post.id, text);
+      refreshSheet(() {
+        post.comments.add(_CommentItem(
+          author: c['author_name'] as String,
+          avatarText: (c['author_name'] as String).substring(0, 1).toUpperCase(),
+          avatarBg: const Color(0xFFEAEDFF),
+          time: c['time_ago'] as String,
+          text: c['text'] as String,
+        ));
+        post.commentsCount = post.comments.length;
+        input.clear();
+      });
+      if (mounted) setState(() {});
+    } on ApiException catch (e) {
+      if (mounted) _toast(e.message);
+    }
   }
 
   List<_FeedPost> get _filteredPosts {
@@ -191,39 +153,9 @@ class _CommunityScreenState extends State<CommunityScreen>
     return _posts.where((p) => p.category == _selectedCategory).toList();
   }
 
-  void _handleUpvote(int index) {
-    setState(() {
-      final post = _posts[index];
-      if (post.isUpvoted) {
-        post.isUpvoted = false;
-        post.upvotes--;
-      } else {
-        post.isUpvoted = true;
-        post.upvotes++;
-        if (post.isDownvoted) {
-          post.isDownvoted = false;
-          post.downvotes--;
-        }
-      }
-    });
-  }
+  void _handleUpvote(int index) => _sendVote(index, 'up');
 
-  void _handleDownvote(int index) {
-    setState(() {
-      final post = _posts[index];
-      if (post.isDownvoted) {
-        post.isDownvoted = false;
-        post.downvotes--;
-      } else {
-        post.isDownvoted = true;
-        post.downvotes++;
-        if (post.isUpvoted) {
-          post.isUpvoted = false;
-          post.upvotes--;
-        }
-      }
-    });
-  }
+  void _handleDownvote(int index) => _sendVote(index, 'down');
 
   void _handleReport(int index) {
     String selectedReason = 'Informasi Palsu / Hoax';
@@ -319,11 +251,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.of(ctx).pop();
-                    setState(() {
-                      final post = _posts[index];
-                      post.reports++;
-                      post.isReported = true;
-                    });
+                    _sendReport(index, selectedReason);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -356,9 +284,12 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  void _showCommentsSheet(int index) {
+  Future<void> _showCommentsSheet(int index) async {
     final post = _posts[index];
     final commentController = TextEditingController();
+    await _fetchComments(post);
+    if (!mounted) return;
+    setState(() {});
 
     showModalBottomSheet(
       context: context,
@@ -569,17 +500,8 @@ class _CommunityScreenState extends State<CommunityScreen>
                         onPressed: () {
                           final text = commentController.text.trim();
                           if (text.isNotEmpty) {
-                            setSheetState(() {
-                              post.comments.add(_CommentItem(
-                                author: 'Saya',
-                                avatarText: 'S',
-                                avatarBg: const Color(0xFFEAEDFF),
-                                time: 'Baru saja',
-                                text: text,
-                              ));
-                              commentController.clear();
-                            });
-                            setState(() {});
+                            _sendComment(
+                                post, text, commentController, setSheetState);
                           }
                         },
                       ),
@@ -761,7 +683,9 @@ class _CommunityScreenState extends State<CommunityScreen>
         _buildCategoryFilter(),
 
         Expanded(
-          child: filteredPosts.isEmpty
+          child: _loadingFeed
+              ? const Center(child: CircularProgressIndicator())
+              : filteredPosts.isEmpty
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
@@ -934,7 +858,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           const SizedBox(height: 10),
 
           // Photo preview (if has image)
-          if (post.hasImage)
+          if (post.imageUrl != null)
             Container(
               height: 160,
               width: double.infinity,
@@ -942,8 +866,16 @@ class _CommunityScreenState extends State<CommunityScreen>
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Icon(Icons.two_wheeler,
-                      size: 54, color: Colors.white54),
+                  Positioned.fill(
+                    child: Image.network(
+                      post.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (c, e, s) => const Icon(
+                          Icons.broken_image,
+                          size: 54,
+                          color: Colors.white54),
+                    ),
+                  ),
                   Positioned(
                     bottom: 8,
                     right: 8,
@@ -1069,7 +1001,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          '${post.comments.length}',
+                          '${post.commentsCount}',
                           style: const TextStyle(
                             fontFamily: 'LiberationSans',
                             fontSize: 13,
@@ -1255,12 +1187,15 @@ class _FeedPost {
   final String title;
   final String description;
   final bool hasImage;
+  final String? imageUrl;
   int upvotes;
   int downvotes;
   int reports;
   bool isUpvoted;
   bool isDownvoted;
   bool isReported;
+  int commentsCount;
+  bool suspectedHoax;
   List<_CommentItem> comments;
 
   _FeedPost({
@@ -1276,6 +1211,7 @@ class _FeedPost {
     required this.title,
     required this.description,
     this.hasImage = false,
+    this.imageUrl,
     this.upvotes = 0,
     this.downvotes = 0,
     this.reports = 0,
@@ -1283,9 +1219,60 @@ class _FeedPost {
     this.isDownvoted = false,
     this.isReported = false,
     List<_CommentItem>? comments,
+    this.commentsCount = 0,
+    this.suspectedHoax = false,
   }) : comments = comments ?? [];
 
-  bool get isHoaxSuspected => downvotes >= 10 || reports >= 1;
+    // Status "Diduga hoax" ditentukan server (downvote dan jumlah laporan).
+  bool get isHoaxSuspected => suspectedHoax;
+
+  factory _FeedPost.fromJson(Map<String, dynamic> j) {
+    final category = j['category'] as String;
+    final author = j['author_name'] as String;
+    final colors = _categoryColors(category);
+    final distance = j['distance'];
+    return _FeedPost(
+      id: j['id'] as String,
+      author: author,
+      avatarText: author.substring(0, 1).toUpperCase(),
+      avatarBg: const Color(0xFFEAEDFF),
+      avatarTextColor: AppColors.bluePrimary,
+      timeLocation: distance == null
+          ? j['time_ago'] as String
+          : '${j['time_ago']} • $distance',
+      category: category,
+      categoryColor: colors.$1,
+      categoryBg: colors.$2,
+      title: j['title'] as String,
+      description: j['description'] as String,
+      hasImage: j['image_url'] != null,
+      imageUrl: j['image_url'] as String?,
+      upvotes: j['upvotes'] as int,
+      downvotes: j['downvotes'] as int,
+      reports: j['reports'] as int,
+      isUpvoted: j['my_vote'] == 'up',
+      isDownvoted: j['my_vote'] == 'down',
+      isReported: j['is_reported'] as bool,
+      commentsCount: j['comments_count'] as int,
+      suspectedHoax: j['is_suspected_hoax'] as bool,
+    );
+  }
+}
+
+(Color, Color) _categoryColors(String category) {
+  switch (category) {
+    case 'Kecelakaan':
+    case 'Kebakaran':
+      return (AppColors.redPrimary, const Color(0xFFFFEBEA));
+    case 'Bencana Alam':
+      return (const Color(0xFFD97706), const Color(0xFFFEF3C7));
+    case 'Medis Darurat':
+      return (const Color(0xFF16A34A), const Color(0xFFDCFCE7));
+    case 'Kriminalitas':
+      return (const Color(0xFF2563EB), const Color(0xFFDBEAFE));
+    default:
+      return (AppColors.textSecondarySlate, const Color(0xFFF1F5F9));
+  }
 }
 
 //gamabr isi peta
