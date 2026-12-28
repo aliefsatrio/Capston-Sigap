@@ -313,6 +313,48 @@ class ApiClient {
         if (lng != null) 'lng': '$lng',
       });
 
-  static Future<Map<String, dynamic>> firstAidChat(String message) =>
-      post('/first-aid/chat', {'message': message});
+  /// Chat P3K (RAG). [image] opsional: foto JPEG/PNG maksimal 4 MB.
+  static Future<Map<String, dynamic>> firstAidChat(String message,
+      {List<Map<String, String>> history = const [], Uint8List? image}) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/first-aid/chat'))
+        ..headers.addAll(_headers())
+        ..fields['message'] = message
+        ..fields['history'] = jsonEncode(history);
+      if (image != null) {
+        req.files.add(http.MultipartFile.fromBytes('image', image, filename: 'foto.jpg'));
+      }
+      final streamed = await req.send().timeout(const Duration(seconds: 90));
+      return _parse(await http.Response.fromStream(streamed));
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('Tidak dapat terhubung ke server. Untuk keadaan darurat, hubungi 112/119.');
+    }
+  }
+
+  // ---------- Profil, kontak, statistik, sandi ----------
+
+  static Future<void> updateMe(Map<String, dynamic> data) async {
+    final res = await patch('/me', data);
+    Session.user = Map<String, dynamic>.from(res['data'] as Map);
+  }
+
+  static Future<void> updateEmergencyContact(String id,
+          {required String name, required String phone, required String relation}) =>
+      put('/me/emergency-contacts/$id', {'name': name, 'phone_number': phone, 'relation': relation});
+
+  static Future<void> deleteEmergencyContact(String id) => delete('/me/emergency-contacts/$id');
+
+  static Future<Map<String, dynamic>> statsSummary() async =>
+      Map<String, dynamic>.from((await get('/stats/summary'))['data'] as Map);
+
+  static Future<String?> forgotPassword(String identifier) async {
+    final res = await post('/auth/forgot-password', {'identifier': identifier});
+    return (res['data'] as Map?)?['dev_otp']?.toString();
+  }
+
+  static Future<void> recoverPassword(String identifier, String otp, String newPassword) =>
+      patch('/auth/password-recovery',
+          {'identifier': identifier, 'otp_code': otp, 'new_password': newPassword});
 }

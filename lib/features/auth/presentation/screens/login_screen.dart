@@ -169,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const Spacer(),
                               GestureDetector(
-                                onTap: () {},
+                                onTap: () => context.push('/forgot-password'),
                                 child: const Text(
                                   'Lupa password?',
                                   style: TextStyle(

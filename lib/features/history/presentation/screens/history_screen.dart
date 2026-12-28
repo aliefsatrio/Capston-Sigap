@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/api/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
@@ -13,11 +14,39 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  List<Map<String, dynamic>> _reports = [];
+  List<Map<String, dynamic>> _months = [];
+  List<Map<String, dynamic>> _locations = [];
+  String? _error;
+  bool _loading = true;
+
+  Future<void> _load() async {
+    try {
+      final reports = await ApiClient.myReports();
+      final stats = await ApiClient.statsSummary();
+      if (!mounted) return;
+      setState(() {
+        _reports = reports;
+        _months = List<Map<String, dynamic>>.from(stats['months'] as List);
+        _locations = List<Map<String, dynamic>>.from(stats['locations'] as List);
+        _error = null;
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
+    _tabController = TabController(length: 2, vsync: this);
+    _load();
   }
 
   @override
@@ -98,96 +127,62 @@ class _HistoryScreenState extends State<HistoryScreen>
   }
 
   Widget _buildRiwayatTab() {
-    return const Center(
-      child: Text(
-        'Belum ada riwayat laporan.\n(Tab Riwayat - tidak ada desain referensi)',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 14,
-            color: AppColors.textMuted),
-      ),
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    const status = {
+      'pending_verification': 'Menunggu verifikasi',
+      'published': 'Terverifikasi',
+      'rejected': 'Ditolak',
+    };
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(padding: const EdgeInsets.all(16), children: [
+        if (_error != null) Text(_error!),
+        if (_error == null && _reports.isEmpty) const Text('Belum ada riwayat laporan.'),
+        for (final r in _reports)
+          Card(
+            child: ListTile(
+              leading: Image.network('${r['image_url']}',
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.image)),
+              title: Text('${r['category']}'),
+              subtitle: Text(
+                  '${r['description']}\n${'${r['created_at']}'.split('T').first} • ${status[r['status']] ?? r['status']}',
+                  maxLines: 3),
+            ),
+          ),
+      ]),
     );
   }
 
   Widget _buildStatistikTab() {
-    // Data: Jun 12, Jul 15, Agt 18, Sep 20, Okt 16, Nov 14
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
     final chartData = [
-      _ChartBar(month: 'Jun', value: 12),
-      _ChartBar(month: 'Jul', value: 15),
-      _ChartBar(month: 'Agt', value: 18),
-      _ChartBar(month: 'Sep', value: 20),
-      _ChartBar(month: 'Okt', value: 16),
-      _ChartBar(month: 'Nov', value: 14),
+      for (final m in _months)
+        _ChartBar(
+            month: names[int.parse('${m['month']}'.substring(5, 7)) - 1], value: m['total'] as int),
     ];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 90),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Jumlah Kejadian per Bulan',
-                    style: TextStyle(
-                        fontFamily: 'LiberationSans',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary)),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 160,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children:
-                        chartData.map((d) => _buildBar(d, maxVal: 20)).toList(),
-                  ),
-                ),
-              ],
-            ),
+    final maxVal = chartData.fold<int>(1, (max, d) => d.value > max ? d.value : max);
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(padding: const EdgeInsets.all(20), children: [
+        const Text('Jumlah Kejadian per Bulan',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 160,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: chartData.map((d) => _buildBar(d, maxVal: maxVal)).toList(),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Lokasi Kejadian',
-                    style: TextStyle(
-                        fontFamily: 'LiberationSans',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary)),
-                const SizedBox(height: 14),
-                _buildLocationRow('Jl. Pancasila', '8 kejadian'),
-                _buildDivider(),
-                // NOTE: "5 keig lalu" is a typo in the original Figma. Preserved as-is per spec.
-                _buildLocationRow('Jl. Melati', '5 keig lalu'),
-                _buildDivider(),
-                _buildLocationRow('Jl. Sudirman', '4 kejadian'),
-                _buildDivider(),
-                _buildLocationRow('Perum. Taman Indah', '3 kejadian'),
-                _buildDivider(),
-                _buildLocationRow('Lainnya', '2 kejadian'),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 24),
+        const Text('Lokasi Kejadian', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        if (_locations.isEmpty) const Text('Belum ada data.'),
+        for (final l in _locations) _buildLocationRow('${l['address']}', '${l['total']} kejadian'),
+      ]),
     );
   }
 
@@ -246,9 +241,6 @@ class _HistoryScreenState extends State<HistoryScreen>
       ),
     );
   }
-
-  Widget _buildDivider() =>
-      Container(height: 1, color: const Color(0xFFF1F5F9));
 }
 
 class _ChartBar {

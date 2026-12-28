@@ -19,6 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // Layanan terdekat per kategori (dari backend) untuk tombol telepon cepat.
   Map<String, dynamic> _nearest = {};
   bool _nearestLoaded = false;
+  List<Map<String, dynamic>> _feed = [];
 
   // Nomor nasional cadangan jika belum ada layanan terdekat.
   static const Map<String, String> _nationalByCategory = {
@@ -32,6 +33,18 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadNearest();
+    _loadFeed();
+  }
+
+  Future<void> _loadFeed() async {
+    try {
+      final gps = await getGps();
+      final data = await ApiClient.feed(
+          lat: gps.position?.latitude, lng: gps.position?.longitude, limit: 20);
+      if (mounted) setState(() => _feed = data);
+    } on ApiException {
+      // beranda tetap bisa dipakai tanpa daftar laporan
+    }
   }
 
     Future<void> _loadNearest() async {
@@ -104,8 +117,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildSosCard(),
                     _buildReportsSection(),
                     _buildMapPreview(),
-                    _buildReportCard1(),
-                    _buildReportCard2(),
+                    if (_feed.isEmpty)
+                      const Padding(
+                          padding: EdgeInsets.all(20), child: Text('Belum ada laporan.')),
+                    for (final post in _feed.take(3)) _buildFeedCard(post),
                     const SizedBox(height: 90),
                   ],
                 ),
@@ -354,7 +369,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildEmergencyContact() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Container(
+      child: GestureDetector(
+        onTap: () => context.push('/emergency-contacts'),
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -398,6 +415,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 size: 20, color: AppColors.textMuted),
           ],
         ),
+      ),
       ),
     );
   }
@@ -478,7 +496,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
                 color: AppColors.bgGrey,
                 borderRadius: BorderRadius.circular(100)),
-            child: const Text('Radius 3 km',
+            child: const Text('Terbaru',
                 style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 10,
@@ -524,12 +542,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         blurRadius: 6)
                   ],
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.check_circle, size: 14, color: AppColors.green),
-                    SizedBox(width: 4),
-                    Text('3 Laporan Aktif Terverifikasi',
-                        style: TextStyle(
+                    const Icon(Icons.check_circle, size: 14, color: AppColors.green),
+                    const SizedBox(width: 4),
+                    Text('${_feed.where((p) => p['status'] == 'published').length} Laporan Terverifikasi',
+                        style: const TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -565,277 +583,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildReportCard1() {
+  Widget _buildFeedCard(Map<String, dynamic> p) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: GestureDetector(
+        onTap: () => context.push('/community'),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Image.network('${p['image_url']}',
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 16,
-                    backgroundColor: Color(0xFFFFDDBB),
-                    child: Text('B',
-                        style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF7C4A00),
-                            fontSize: 12)),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Budi Santoso',
-                            style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary)),
-                        Text('12 menit lalu • 1.2 km dari Anda',
-                            style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textMuted)),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                        color: const Color(0xFFFFEBEA),
-                        borderRadius: BorderRadius.circular(100)),
-                    child: const Text('Kecelakaan',
-                        style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.redPrimary)),
-                  ),
-                ],
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Tabrakan Motor vs Mobil di Perempatan Pancasila',
-                    style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 18,
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${p['author_name']} • ${p['time_ago']} • ${p['distance'] ?? '-'}',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                const SizedBox(height: 6),
+                Text('${p['title']}',
+                    style: const TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        height: 1.375),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Lalu lintas padat merayap. Sudah ada petugas Dishub dan tim medis darurat meluncur ke tempat…',
-                    style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 14,
-                        color: AppColors.textSecondarySlate,
-                        height: 1.43),
-                  ),
-                ],
-              ),
+                        color: AppColors.textPrimary)),
+                const SizedBox(height: 4),
+                Text('${p['description']}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondarySlate)),
+              ]),
             ),
-            const SizedBox(height: 10),
-            // Photo
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.zero,
-                  child: Container(
-                    height: 160,
-                    color: const Color(0xFFCFD8DC),
-                    child: const Center(
-                      child:
-                          Icon(Icons.image, size: 48, color: Color(0xFF90A4AE)),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  left: 8,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                        color: AppColors.redPrimary,
-                        borderRadius: BorderRadius.circular(6)),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.verified, color: Colors.white, size: 12),
-                        SizedBox(width: 4),
-                        Text('Kamera Sigap',
-                            style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            // Actions
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-              child: Row(
-                children: [
-                  _buildActionBtn(
-                      Icons.thumb_up_outlined, '28 Valid', AppColors.green),
-                  const SizedBox(width: 10),
-                  _buildActionBtn(Icons.thumb_down_outlined, 'Bukan Hoax',
-                      AppColors.textSecondarySlate),
-                  const Spacer(),
-                  const Icon(Icons.share_outlined,
-                      size: 18, color: AppColors.textMuted),
-                ],
-              ),
-            ),
-          ],
+          ]),
         ),
       ),
-    );
-  }
-
-  Widget _buildReportCard2() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Color(0xFFD1FAE5),
-                  child: Text('S',
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF059669),
-                          fontSize: 12)),
-                ),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Siti Nurhaliza',
-                          style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary)),
-                      Text('45 menit lalu • 2.4 km dari Anda',
-                          style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textMuted)),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                      color: const Color(0xFFD1FAE5),
-                      borderRadius: BorderRadius.circular(100)),
-                  child: const Text('Tertangani',
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF059669))),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Pohon Tumbang Jl. Gajah Mada Telah Dievakuasi',
-              style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                  height: 1.375),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Tim Damkar bersama relawan BPBD telah memotong batang pohon yang sempat…',
-              style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 14,
-                  color: AppColors.textSecondarySlate,
-                  height: 1.43),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Icon(Icons.local_fire_department,
-                    size: 14, color: AppColors.redBright),
-                const SizedBox(width: 4),
-                const Text('Damkar Sektor Barat',
-                    style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 12,
-                        color: AppColors.textSecondarySlate)),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () {},
-                  child: const Text('Detail info ›',
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.bluePrimary)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionBtn(IconData icon, String label, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 4),
-        Text(label,
-            style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color)),
-      ],
     );
   }
 }

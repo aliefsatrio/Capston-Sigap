@@ -23,6 +23,9 @@ dependencies:
   geolocator: ^14.1.2
   geocoding: ^5.0.1
   http: ^1.6.0
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.0.2
+  image_picker: ^1.1.2
 
   material_ui: any
 dev_dependencies:

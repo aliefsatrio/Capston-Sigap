@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/api/api_client.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -10,21 +11,41 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _namaController =
-      TextEditingController(text: 'Syifa Khaerunisa Nabila');
+  final _namaController = TextEditingController();
+  final _teleponController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _alamatController = TextEditingController();
 
-  final TextEditingController _teleponController =
-      TextEditingController(text: '+62 812-3456-7890');
+  DateTime _tanggalLahir = DateTime(2000, 1, 1);
+  bool _tanggalDiisi = false;
+  String _jenisKelamin = '';
 
-  final TextEditingController _emailController =
-      TextEditingController(text: 'syifakhaerunisa@gmail.com');
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
 
-  final TextEditingController _alamatController = TextEditingController(
-    text: 'Jl. Pemuda No. 42, Kel. Mintaragen, Kec. Tegal Timur, Kota Tegal',
-  );
-
-  DateTime _tanggalLahir = DateTime(2006, 3, 11);
-  String _jenisKelamin = 'Wanita';
+  Future<void> _muat() async {
+    try {
+      final u = await ApiClient.me();
+      if (!mounted) return;
+      setState(() {
+        _namaController.text = (u['full_name'] as String?) ?? '';
+        _teleponController.text = (u['phone_number'] as String?) ?? '';
+        _emailController.text = (u['email'] as String?) ?? '';
+        _alamatController.text = (u['address'] as String?) ?? '';
+        final lahir = DateTime.tryParse((u['birth_date'] as String?) ?? '');
+        if (lahir != null) {
+          _tanggalLahir = lahir;
+          _tanggalDiisi = true;
+        }
+        _jenisKelamin = (u['gender'] as String?) ?? '';
+      });
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
 
   @override
   void dispose() {
@@ -36,6 +57,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   String get tanggalFormatted {
+    if (!_tanggalDiisi) return 'Belum diisi';
     const bulan = [
       'Januari',
       'Februari',
@@ -79,19 +101,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (hasil != null) {
       setState(() {
         _tanggalLahir = hasil;
+        _tanggalDiisi = true;
       });
     }
   }
 
-  void _simpanPerubahan() {
+  Future<void> _simpanPerubahan() async {
     if (!_formKey.currentState!.validate()) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Perubahan profil berhasil disimpan.'),
-        backgroundColor: Color(0xFFBE0028),
-      ),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    final email = _emailController.text.trim();
+    try {
+      await ApiClient.updateMe({
+        'full_name': _namaController.text.trim(),
+        if (email.isNotEmpty) 'email': email,
+        'address': _alamatController.text.trim(),
+        if (_tanggalDiisi) 'birth_date': _tanggalLahir.toIso8601String().substring(0, 10),
+        if (_jenisKelamin.isNotEmpty) 'gender': _jenisKelamin,
+      });
+      messenger.showSnackBar(const SnackBar(content: Text('Perubahan profil berhasil disimpan.')));
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   @override
@@ -235,8 +265,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
-                'Syifa Khaerunisa Nabila',
+              Text(
+                _namaController.text,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -268,6 +298,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 title: 'Nomor Handphone (WhatsApp)',
                 icon: Icons.phone_outlined,
                 controller: _teleponController,
+                readOnly: true, // nomor HP dipakai untuk login
                 keyboardType: TextInputType.phone,
                 suffix: const Icon(
                   Icons.verified,
@@ -331,8 +362,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 12),
 
               const Text(
-                'Perubahan data terenkripsi dan sesuai standar '
-                'Pusdatin Kemenkes & SIGAP.',
+                'Nomor HP dipakai untuk login dan tidak bisa diubah di sini.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 9,
@@ -354,6 +384,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     TextInputType keyboardType = TextInputType.text,
     int maxLines = 1,
     Widget? suffix,
+    bool readOnly = false,
   }) {
     return Container(
       width: double.infinity,
@@ -390,6 +421,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           const SizedBox(height: 8),
           TextFormField(
             controller: controller,
+            readOnly: readOnly,
             keyboardType: keyboardType,
             maxLines: maxLines,
             style: const TextStyle(

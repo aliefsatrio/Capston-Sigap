@@ -72,5 +72,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Suara dipakai untuk bertanya pada asisten P3K.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Foto dipakai untuk bertanya pada asisten P3K.</string>
 </dict>
 </plist>

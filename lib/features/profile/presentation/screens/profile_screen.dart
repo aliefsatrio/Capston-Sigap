@@ -1,9 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/api/api_client.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final user = await ApiClient.me();
+      if (mounted) setState(() => Session.user = user);
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,23 +67,25 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Syifa Khaerunisa Nabila',
-                          style: TextStyle(
+                          (Session.user?['full_name'] as String?) ?? 'Memuat...',
+                          style: const TextStyle(
                             fontFamily: 'LiberationSans',
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF1E293B),
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          '+62 8xxxxxxxxxx',
-                          style: TextStyle(
+                          (Session.user?['phone_number'] as String?) ??
+                              (Session.user?['email'] as String?) ??
+                              '-',
+                          style: const TextStyle(
                             fontFamily: 'LiberationSans',
                             fontSize: 13,
                             color: Color(0xFF94A3B8),
@@ -94,8 +117,9 @@ class ProfileScreen extends StatelessWidget {
                     _buildMenuItem(
                       icon: Icons.edit_outlined,
                       label: 'Edit Profil',
-                      onTap: () {
-                        context.push('/edit-profile');
+                      onTap: () async {
+                        await context.push('/edit-profile');
+                        _load();
                       },
                     ),
                     _buildDivider(),
@@ -160,6 +184,7 @@ class ProfileScreen extends StatelessWidget {
                           TextButton(
                             onPressed: () {
                               Navigator.of(ctx).pop();
+                              Session.clear();
                               context.go('/login');
                             },
                             child: const Text('Keluar',

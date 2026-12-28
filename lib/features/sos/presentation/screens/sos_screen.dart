@@ -1,235 +1,137 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/services/dialer.dart';
+import '../../../../core/services/gps.dart';
 import '../../../../core/theme/app_colors.dart';
 
-class SosScreen extends StatelessWidget {
+class SosScreen extends StatefulWidget {
   const SosScreen({super.key});
+
+  @override
+  State<SosScreen> createState() => _SosScreenState();
+}
+
+class _SosScreenState extends State<SosScreen> {
+  List<Map<String, dynamic>> _contacts = [];
+  String? _location;
+  String _status = 'Memuat kontak darurat...';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    getGps().then((gps) {
+      final p = gps.position;
+      if (p != null && mounted) {
+        setState(() => _location = 'https://maps.google.com/?q=${p.latitude},${p.longitude}');
+      }
+    });
+    try {
+      final data = await ApiClient.emergencyContacts();
+      if (!mounted) return;
+      setState(() {
+        _contacts = data;
+        _status = data.isEmpty ? 'Belum ada kontak darurat.' : '';
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _status = e.message);
+    }
+  }
+
+  String get _message =>
+      'DARURAT! Saya butuh bantuan. ${_location == null ? 'Lokasi belum terbaca.' : 'Lokasi saya: $_location'}';
+
+  Future<void> _open(Uri uri) async {
+    var ok = false;
+    try {
+      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Aplikasi pesan tidak dapat dibuka.')));
+    }
+  }
+
+  void _sms() {
+    final numbers = _contacts.map((c) => c['phone_number']).join(',');
+    _open(Uri.parse('sms:$numbers?body=${Uri.encodeComponent(_message)}'));
+  }
+
+  void _whatsapp(String phone) {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    _open(Uri.parse('https://wa.me/$digits?text=${Uri.encodeComponent(_message)}'));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.redBright,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => context.pop(),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.arrow_back,
-                          color: Colors.white, size: 18),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Siren icon
-                  const Text('🚨', style: TextStyle(fontSize: 42)),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Tombol Darurat',
-                    style: TextStyle(
-                      fontFamily: 'LiberationSans',
-                      fontSize: 27,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      height: 1.25,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 48),
-                    child: Text(
-                      'Kirim pesan berisi lokasi ke kontak darurat kamu',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'LiberationSans',
-                        fontSize: 15,
-                        color: Colors.white70,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 48),
-
-                  // SOS Button with rings
-                  _buildSosButton(context),
-
-                  const SizedBox(height: 10),
-
-                  const Text(
-                    'Kirim Sekarang',
-                    style: TextStyle(
-                      fontFamily: 'LiberationSans',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Emergency contact card
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Kontak Darurat',
-                          style: TextStyle(
-                              fontFamily: 'LiberationSans',
-                              fontSize: 11,
-                              color: AppColors.textMuted),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Ibu',
-                          style: TextStyle(
-                              fontFamily: 'LiberationSans',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary),
-                        ),
-                        Text(
-                          '+62 812-3456-7890',
-                          style: TextStyle(
-                              fontFamily: 'LiberationSans',
-                              fontSize: 13,
-                              color: AppColors.textSecondarySlate),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                'Menghubungi Kontak Darurat: Ibu (+62 812-3456-7890)...'),
-                            backgroundColor: Color(0xFF1D4ED8),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                      child: const Icon(
-                        Icons.phone,
-                        color: Color(0xFF1D4ED8),
-                        size: 26,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Home indicator
-            Container(
-              width: 128,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ],
-        ),
+      appBar: AppBar(
+        backgroundColor: AppColors.redBright,
+        foregroundColor: Colors.white,
+        title: const Text('Tombol Darurat'),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
       ),
-    );
-  }
-
-  Widget _buildSosButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('MODE DEMO',
-                style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontWeight: FontWeight.w700)),
-            content: const Text(
-              'Ini adalah simulasi. Tidak ada pesan darurat yang dikirim.',
-              style: TextStyle(fontFamily: 'PlusJakartaSans'),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK',
-                    style: TextStyle(fontFamily: 'PlusJakartaSans')),
+      body: SafeArea(
+        child: ListView(padding: const EdgeInsets.all(24), children: [
+          Center(
+            child: GestureDetector(
+              onTap: _contacts.isEmpty ? null : _sms,
+              child: const CircleAvatar(
+                radius: 70,
+                backgroundColor: Color(0xFFB01818),
+                child: Icon(Icons.send, color: Colors.white, size: 48),
               ),
-            ],
-          ),
-        );
-      },
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Outer ring 3
-          Container(
-            width: 180,
-            height: 180,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.1),
             ),
           ),
-          // Outer ring 2
-          Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.15),
-            ),
+          const SizedBox(height: 16),
+          Text(
+            _location == null
+                ? 'Mencari lokasi... Tekan tombol untuk membuka SMS.'
+                : 'Lokasi terbaca. Tekan tombol, lalu kirim SMS yang sudah terisi.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white),
           ),
-          // Outer ring 1
-          Container(
-            width: 120,
-            height: 120,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFCC1C1C),
+          const SizedBox(height: 24),
+          if (_status.isNotEmpty)
+            Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+          if (_contacts.isEmpty)
+            TextButton(
+              onPressed: () async {
+                await context.push('/emergency-contacts');
+                _load();
+              },
+              child: const Text('Tambah kontak darurat', style: TextStyle(color: Colors.white)),
             ),
-          ),
-          // Inner button
-          Container(
-            width: 96,
-            height: 96,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFB01818),
+          for (final c in _contacts)
+            Card(
+              child: ListTile(
+                title: Text('${c['name']}'),
+                subtitle: Text('${c['phone_number']}'),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                      tooltip: 'WhatsApp',
+                      icon: const Icon(Icons.chat),
+                      onPressed: () => _whatsapp('${c['phone_number']}')),
+                  IconButton(
+                      tooltip: 'Telepon',
+                      icon: const Icon(Icons.phone),
+                      onPressed: () => dial('${c['phone_number']}')),
+                ]),
+              ),
             ),
-            child: const Icon(Icons.send, color: Colors.white, size: 36),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => dial('112'),
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
+            child: const Text('Hubungi 112'),
           ),
-        ],
+        ]),
       ),
     );
   }

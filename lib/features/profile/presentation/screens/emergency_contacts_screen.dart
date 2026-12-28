@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/api/api_client.dart';
+import '../../../../core/services/dialer.dart';
 
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
@@ -9,23 +11,46 @@ class EmergencyContactsScreen extends StatefulWidget {
 }
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
-  final List<Map<String, String>> _contacts = [
-    {
-      'name': 'Ibu (Siti Rahmawati)',
-      'relation': 'Ibu Kandung',
-      'phone': '+62 812-3456-7890',
-    },
-    {
-      'name': 'Budi Santoso',
-      'relation': 'Suami / Saudara',
-      'phone': '+62 857-1122-3344',
-    },
-    {
-      'name': 'Ketua RT 04 (Pak Joko)',
-      'relation': 'Tokoh Lingkungan',
-      'phone': '+62 813-9876-5432',
-    },
-  ];
+  final List<Map<String, String>> _contacts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await ApiClient.emergencyContacts();
+      if (!mounted) return;
+      setState(() {
+        _contacts
+          ..clear()
+          ..addAll(data.map((c) => {
+                'id': '${c['id']}',
+                'name': '${c['name'] ?? ''}',
+                'relation': '${c['relation'] ?? ''}',
+                'phone': '${c['phone_number'] ?? ''}',
+              }));
+      });
+    } on ApiException catch (e) {
+      _notify(e.message);
+    }
+  }
+
+  void _notify(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _run(Future<void> Function() action, String success) async {
+    try {
+      await action();
+      _notify(success);
+      await _load();
+    } on ApiException catch (e) {
+      _notify(e.message);
+    }
+  }
 
   bool _smsEnabled = true;
   bool _trackingEnabled = true;
@@ -72,6 +97,14 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             ),
           ),
           actions: [
+            if (isEditing)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _run(() => ApiClient.deleteEmergencyContact(contact!['id']!), 'Kontak dihapus.');
+                },
+                child: const Text('Hapus'),
+              ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Batal'),
@@ -87,31 +120,20 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   return;
                 }
 
-                setState(() {
-                  final newContact = {
-                    'name': nameController.text.trim(),
-                    'relation': relationController.text.trim(),
-                    'phone': phoneController.text.trim(),
-                  };
-
-                  if (isEditing) {
-                    _contacts[index] = newContact;
-                  } else {
-                    _contacts.add(newContact);
-                  }
-                });
-
+                final name = nameController.text.trim();
+                final phone = phoneController.text.trim();
+                final relation = relationController.text.trim();
                 Navigator.pop(dialogContext);
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isEditing
-                          ? 'Kontak berhasil diperbarui.'
-                          : 'Kontak berhasil ditambahkan.',
-                    ),
-                  ),
-                );
+                if (isEditing) {
+                  _run(
+                      () => ApiClient.updateEmergencyContact(contact!['id']!,
+                          name: name, phone: phone, relation: relation),
+                      'Kontak berhasil diperbarui.');
+                } else {
+                  _run(
+                      () => ApiClient.addEmergencyContact(name: name, phone: phone, relation: relation),
+                      'Kontak berhasil ditambahkan.');
+                }
               },
               child: const Text('Simpan'),
             ),
@@ -141,20 +163,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     );
   }
 
-  void _showCallInfo(String phone) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hubungi Kontak'),
-        content: Text('Nomor kontak darurat: $phone'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
+  Future<void> _showCallInfo(String phone) async {
+    if (!await dial(phone)) _notify('Tidak dapat membuka aplikasi telepon. Nomor: $phone');
   }
 
   @override
@@ -408,7 +418,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             radius: 20,
             backgroundColor: const Color(0xFFE6E7FF),
             child: Text(
-              contact['name']!.substring(0, 1).toUpperCase(),
+              (contact['name']!.isEmpty ? '?' : contact['name']!.substring(0, 1)).toUpperCase(),
               style: const TextStyle(
                 color: Color(0xFFBE0028),
                 fontWeight: FontWeight.bold,

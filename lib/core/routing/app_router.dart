@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/emergency_contact_setup_screen.dart';
 import '../../features/location/presentation/screens/gps_activation_screen.dart';
@@ -32,6 +33,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (ctx, state) => const OnboardingScreen()),
       GoRoute(path: '/register', builder: (ctx, state) => const RegisterScreen()),
       GoRoute(path: '/login', builder: (ctx, state) => const LoginScreen()),
+      GoRoute(path: '/forgot-password', builder: (ctx, state) => const ForgotPasswordScreen()),
       GoRoute(path: '/otp', builder: (ctx, state) => const OtpScreen()),
       GoRoute(path: '/emergency-contact-setup', builder: (ctx, state) => const EmergencyContactSetupScreen()),
       GoRoute(path: '/gps-activation', builder: (ctx, state) => const GpsActivationScreen()),
