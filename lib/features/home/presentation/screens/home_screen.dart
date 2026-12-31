@@ -6,6 +6,8 @@ import '../../../../core/services/gps.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
+
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -97,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildHeader(),
-                    _buildLocationBar(),
+                    
                     _buildEmergencyBanner(),
                     _buildNearbyServices(),
                     _buildEmergencyContact(),
@@ -184,38 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildLocationBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-                color: AppColors.green, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          RichText(
-            text: const TextSpan(
-              style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12),
-              children: [
-                TextSpan(
-                    text: 'GPS Aktif (± 3m): ',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: AppColors.green)),
-                TextSpan(
-                    text: 'Jl. Pemuda No. 42, Tegal',
-                    style: TextStyle(color: AppColors.textSecondarySlate)),
-              ],
-            ),
-          ),
-          const Spacer(),
-          const Icon(Icons.gps_fixed, size: 16, color: AppColors.bluePrimary),
-        ],
-      ),
-    );
-  }
+
 
   Widget _buildEmergencyBanner() {
     return Padding(

@@ -7,6 +7,7 @@ import '../../../../core/services/dialer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/sigap_bottom_nav.dart';
 
+
 // Satu gelembung percakapan: pesan pengguna, jawaban panduan, atau pesan teks dari asisten.
 class _ChatItem {
   final bool fromUser;
